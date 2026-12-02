@@ -52,29 +52,29 @@
 </head>
 <body class="h-screen w-screen overflow-hidden flex flex-col select-none bg-white">
 
-  <header class="bg-slate-50 border-b border-slate-200 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 shrink-0 z-30">
+  <header class="bg-slate-50 border-b-2 border-slate-300 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 shrink-0 z-30">
     <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
-      <button type="button" data-nav="home" id="homeLogoBtn" class="tap-target px-3 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-2xs transition-colors">
+      <button type="button" data-nav="home" id="homeLogoBtn" class="tap-target px-3 py-2 rounded-xl bg-white border-2 border-slate-300 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-2xs transition-colors">
         <i data-lucide="home" class="w-4 h-4 text-blue-700"></i>
         <span>ホーム画面</span>
       </button>
-      <button type="button" data-nav="task-settings" class="nav-top-btn tap-target px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-blue-50 text-slate-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-2xs transition-colors">
+      <button type="button" data-nav="task-settings" class="nav-top-btn tap-target px-4 py-2 rounded-xl bg-white border-2 border-slate-300 hover:bg-blue-50 text-slate-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-2xs transition-colors">
         <i data-lucide="list-todo" class="w-4 h-4 text-blue-700"></i>
         <span>課題設定</span>
       </button>
-      <button type="button" data-nav="staff-settings" class="nav-top-btn tap-target px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-blue-50 text-slate-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-2xs transition-colors">
+      <button type="button" data-nav="staff-settings" class="nav-top-btn tap-target px-4 py-2 rounded-xl bg-white border-2 border-slate-300 hover:bg-blue-50 text-slate-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-2xs transition-colors">
         <i data-lucide="user-cog" class="w-4 h-4 text-blue-700"></i>
         <span>スタッフ設定</span>
       </button>
     </div>
 
     <div class="flex items-center gap-3 shrink-0">
-      <div class="hidden lg:flex items-center gap-3 text-xs text-slate-600 bg-white px-3 py-1.5 rounded-xl border border-slate-200">
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-[#2f5597] bg-[#deebf7]"></span>通常</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-[#7f6000] bg-[#fff2cc]"></span>期限10日前</span>
-        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border border-[#990000] bg-[#ff9999]"></span>期限5日前</span>
+      <div class="hidden lg:flex items-center gap-3 text-xs text-slate-600 bg-white px-3 py-1.5 rounded-xl border-2 border-slate-200">
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border-2 border-[#2f5597] bg-[#deebf7]"></span>通常</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border-2 border-[#7f6000] bg-[#fff2cc]"></span>期限10日前</span>
+        <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm border-2 border-[#990000] bg-[#ff9999]"></span>期限5日前</span>
       </div>
-      <button type="button" id="timerBadgeBtn" title="無操作自動復帰タイマー設定" class="tap-target px-3 py-1.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-medium flex items-center gap-1.5 transition-colors">
+      <button type="button" id="timerBadgeBtn" title="無操作自動復帰タイマー設定" class="tap-target px-3 py-1.5 rounded-xl bg-white border-2 border-slate-300 hover:bg-slate-100 text-slate-700 text-xs font-medium flex items-center gap-1.5 transition-colors">
         <i data-lucide="timer" class="w-4 h-4 text-blue-700"></i>
         <span class="hidden sm:inline text-slate-500">復帰</span>
         <span id="inactivityDisplay" class="font-mono font-bold tabular-nums">05:00</span>
@@ -82,14 +82,14 @@
     </div>
   </header>
 
-  <div id="persistentStaffStrip" class="hidden bg-slate-50 border-b border-slate-200 px-4 py-2 shrink-0 z-20">
+  <div id="persistentStaffStrip" class="hidden bg-slate-50 border-b-2 border-slate-300 px-4 py-2 shrink-0 z-20">
     <div class="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto custom-scroll pb-0.5" id="persistentStaffStripList"></div>
   </div>
 
   <main id="mainWorkspace" class="flex-1 overflow-y-auto custom-scroll p-3 sm:p-5"></main>
 
   <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
-    <div id="modalContent" class="bg-white rounded-2xl shadow-xl border border-slate-200 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden"></div>
+    <div id="modalContent" class="bg-white rounded-2xl shadow-xl border-2 border-slate-300 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden"></div>
   </div>
 
   <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none max-w-sm"></div>
@@ -98,9 +98,11 @@
   <input type="file" id="csvInputCompat" accept=".csv,text/csv" class="hidden" />
   <input type="file" id="csvInputSusp" accept=".csv,text/csv" class="hidden" />
   <input type="file" id="csvInputManual" accept=".csv,text/csv" class="hidden" />
+  <input type="file" id="jsonInputBackup" accept=".json,application/json" class="hidden" />
 
   <script>
     const STORAGE_KEY = 'ipad_ward_support_app_v4';
+    const BACKUP_META_KEY = 'ipad_ward_support_backup_meta_v1';
     const MEDIA_OPTIONS = ['Eラーニング', 'SafetyPlus', 'ナーシングスキル', 'GoogleForm', 'その他'];
 
     function addDaysStr(days) {
@@ -125,27 +127,55 @@
           { id: 'S007', name: '田中翔太', team: 'Cチーム', note: '褥瘡対策担当' },
           { id: 'S008', name: '伊藤彩香', team: 'Cチーム', note: '' },
           { id: 'S009', name: '渡辺直樹', team: 'Cチーム', note: '' },
-          { id: 'S010', name: '中村結衣', team: 'Aチーム', note: '' },
-          { id: 'S011', name: '小林大輔', team: 'Aチーム', note: '呼吸ケア担当' },
-          { id: 'S012', name: '加藤真由美', team: 'Bチーム', note: '感染対策委員' },
-          { id: 'S013', name: '吉田拓海', team: 'Bチーム', note: '' },
-          { id: 'S014', name: '山本さくら', team: 'Cチーム', note: '' },
-          { id: 'S015', name: '松本陸', team: 'Aチーム', note: 'プリセプティ' },
-          { id: 'S016', name: '井上愛美', team: 'Bチーム', note: '' },
-          { id: 'S017', name: '木村亮太', team: 'Cチーム', note: '' },
-          { id: 'S018', name: '林美穂', team: 'Bチーム', note: '業務改善委員' },
-          { id: 'S019', name: '斎藤蓮', team: 'Aチーム', note: '' },
-          { id: 'S020', name: '清水七海', team: 'Cチーム', note: 'NST担当' },
-          { id: 'S021', name: '山崎颯太', team: 'Aチーム', note: '' },
-          { id: 'S022', name: '森下莉子', team: 'Bチーム', note: '' },
-          { id: 'S023', name: '阿部悠真', team: 'Cチーム', note: '' },
-          { id: 'S024', name: '橋本葵', team: 'Aチーム', note: '' }
+          { id: 'S010', name: '中村健一', team: 'Aチーム', note: '' },
+          { id: 'S011', name: '小林真由美', team: 'Aチーム', note: '' },
+          { id: 'S012', name: '加藤大輔', team: 'Bチーム', note: '' },
+          { id: 'S013', name: '吉田結衣', team: 'Bチーム', note: '' },
+          { id: 'S014', name: '山本拓海', team: 'Cチーム', note: '' },
+          { id: 'S015', name: '松本さくら', team: 'Cチーム', note: '' },
+          { id: 'S016', name: '井上涼太', team: 'Aチーム', note: '' },
+          { id: 'S017', name: '木村愛子', team: 'Aチーム', note: '' },
+          { id: 'S018', name: '林翼', team: 'Bチーム', note: '' },
+          { id: 'S019', name: '斎藤奈々', team: 'Bチーム', note: '' },
+          { id: 'S020', name: '清水和也', team: 'Cチーム', note: '' },
+          { id: 'S021', name: '山崎千尋', team: 'Cチーム', note: '' },
+          { id: 'S022', name: '森本大地', team: 'Aチーム', note: '' },
+          { id: 'S023', name: '阿部美優', team: 'Bチーム', note: '' },
+          { id: 'S024', name: '池田誠', team: 'Cチーム', note: '' }
         ],
         tasks: [
-          { id: 'T001', title: '医療安全研修（基礎）', media: 'Eラーニング', dueDate: addDaysStr(20), completedStaffIds: ['S001', 'S004', 'S005', 'S010', 'S011', 'S012', 'S014', 'S016', 'S018', 'S020'], excludedStaffIds: ['S009', 'S024'] },
-          { id: 'T002', title: 'インシデントレポート確認', media: 'SafetyPlus', dueDate: addDaysStr(8), completedStaffIds: ['S001', 'S004', 'S007', 'S011', 'S013', 'S015', 'S018', 'S019', 'S021'], excludedStaffIds: [] },
-          { id: 'T003', title: '輸液ポンプ操作手順', media: 'ナーシングスキル', dueDate: addDaysStr(3), completedStaffIds: ['S001', 'S002', 'S004', 'S005', 'S007', 'S008', 'S010', 'S011', 'S012', 'S014', 'S016', 'S017', 'S018', 'S020', 'S022', 'S023'], excludedStaffIds: ['S009', 'S024'] },
-          { id: 'T004', title: '感染対策アンケート', media: 'GoogleForm', dueDate: addDaysStr(15), completedStaffIds: ['S001', 'S002', 'S003', 'S004', 'S010', 'S012', 'S014', 'S016', 'S018', 'S020', 'S022'], excludedStaffIds: [] }
+          {
+            id: 'T001',
+            title: '医療安全研修（基礎）',
+            media: 'Eラーニング',
+            dueDate: addDaysStr(20),
+            completedStaffIds: ['S001', 'S004', 'S005', 'S010', 'S011', 'S016', 'S022'],
+            excludedStaffIds: ['S009', 'S024']
+          },
+          {
+            id: 'T002',
+            title: 'インシデントレポート確認',
+            media: 'SafetyPlus',
+            dueDate: addDaysStr(8),
+            completedStaffIds: ['S001', 'S004', 'S007', 'S010', 'S012', 'S014', 'S017', 'S020'],
+            excludedStaffIds: []
+          },
+          {
+            id: 'T003',
+            title: '輸液ポンプ操作手順',
+            media: 'ナーシングスキル',
+            dueDate: addDaysStr(3),
+            completedStaffIds: ['S001', 'S002', 'S004', 'S005', 'S007', 'S008', 'S010', 'S011', 'S012', 'S013', 'S015', 'S016', 'S017', 'S019', 'S020', 'S021', 'S022'],
+            excludedStaffIds: ['S009', 'S024']
+          },
+          {
+            id: 'T004',
+            title: '感染対策アンケート',
+            media: 'GoogleForm',
+            dueDate: addDaysStr(15),
+            completedStaffIds: ['S001', 'S002', 'S003', 'S004', 'S011', 'S013', 'S015', 'S018', 'S021', 'S023'],
+            excludedStaffIds: []
+          }
         ],
         compatibility: [
           { id: 'C001', drugA: 'セフトリアキソンナトリウム(ロセフィン)', drugB: 'リンゲル液・乳酸リンゲル液(ラクテック等)', judgment: '配合不可', reason: 'カルシウムイオンと難溶性塩（白色沈殿）を形成するため配合禁忌', condition: '同一ルート不可・側管投与も前後フラッシュ必須', source: '添付文書 / 配合変化表' },
@@ -185,11 +215,30 @@
       manualCategoryFilter: 'all',
       inactivityLimitSec: 300,
       inactivityRemainingSec: 300,
+      backupMeta: loadBackupMeta(),
       data: loadStoredData()
     };
 
     if (state.data.tasks.length > 0 && !state.selectedTaskId) {
       state.selectedTaskId = state.data.tasks[0].id;
+    }
+
+    function loadBackupMeta() {
+      try {
+        const raw = localStorage.getItem(BACKUP_META_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            autoDaily: parsed.autoDaily !== undefined ? Boolean(parsed.autoDaily) : true,
+            lastBackupDate: parsed.lastBackupDate || ''
+          };
+        }
+      } catch (e) {}
+      return { autoDaily: true, lastBackupDate: '' };
+    }
+
+    function saveBackupMeta() {
+      try { localStorage.setItem(BACKUP_META_KEY, JSON.stringify(state.backupMeta)); } catch (e) {}
     }
 
     function loadStoredData() {
@@ -218,6 +267,44 @@
 
     function saveStoredData() {
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state.data)); } catch (e) {}
+    }
+
+    function exportFullBackupJSON(isAuto = false) {
+      const today = getTodayStr();
+      const payload = {
+        app: 'ipad_ward_support_app',
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        inactivityLimitSec: state.inactivityLimitSec,
+        data: state.data
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `ward_support_backup_${today}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+      state.backupMeta.lastBackupDate = today;
+      saveBackupMeta();
+      if (isAuto) {
+        showToast(`本日の自動バックアップ（${today}）を保存しました`, 'success');
+      } else {
+        showToast('現在の設定・全データをバックアップ保存しました', 'success');
+      }
+      if (state.view === 'other-mgmt') renderAll();
+    }
+
+    function checkAndRunDailyBackup() {
+      if (!state.backupMeta.autoDaily) return;
+      const today = getTodayStr();
+      if (state.backupMeta.lastBackupDate === today) return;
+      state.backupMeta.lastBackupDate = today;
+      saveBackupMeta();
+      exportFullBackupJSON(true);
     }
 
     function esc(str) {
@@ -311,7 +398,7 @@
       const colors = { info: 'bg-slate-800 text-white border-slate-700', success: 'bg-emerald-700 text-white border-emerald-600', warning: 'bg-amber-600 text-white border-amber-500', error: 'bg-rose-700 text-white border-rose-600' };
       const icons = { info: 'info', success: 'check-circle-2', warning: 'alert-triangle', error: 'x-circle' };
       const el = document.createElement('div');
-      el.className = `animate-toast pointer-events-auto px-4 py-3 rounded-xl shadow-lg border text-sm font-medium flex items-center gap-2.5 ${colors[type] || colors.info}`;
+      el.className = `animate-toast pointer-events-auto px-4 py-3 rounded-xl shadow-lg border-2 text-sm font-medium flex items-center gap-2.5 ${colors[type] || colors.info}`;
       el.innerHTML = `<i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i><span>${esc(message)}</span>`;
       container.appendChild(el);
       lucide.createIcons({ nodes: [el] });
@@ -322,12 +409,12 @@
       const backdrop = document.getElementById('modalBackdrop');
       const content = document.getElementById('modalContent');
       content.innerHTML = `
-        <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between gap-3 shrink-0">
+        <div class="px-5 py-4 border-b-2 border-slate-200 flex items-center justify-between gap-3 shrink-0">
           <h3 class="text-base font-bold text-slate-900">${esc(title)}</h3>
           <button type="button" id="closeModalXBtn" class="p-2 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100"><i data-lucide="x" class="w-5 h-5"></i></button>
         </div>
         <div class="p-5 overflow-y-auto custom-scroll flex-1">${bodyHtml}</div>
-        ${footerHtml ? `<div class="px-5 py-3.5 border-t border-slate-200 bg-slate-50 flex items-center justify-end gap-2 shrink-0">${footerHtml}</div>` : ''}
+        ${footerHtml ? `<div class="px-5 py-3.5 border-t-2 border-slate-200 bg-slate-50 flex items-center justify-end gap-2 shrink-0">${footerHtml}</div>` : ''}
       `;
       backdrop.classList.remove('hidden'); backdrop.classList.add('flex');
       lucide.createIcons({ nodes: [content] });
@@ -363,16 +450,16 @@
       const wasAway = state.view !== 'home' || state.selectedStaffId !== null || !document.getElementById('modalBackdrop').classList.contains('hidden');
       closeModal(); state.view = 'home'; state.selectedStaffId = null; state.inactivityRemainingSec = state.inactivityLimitSec;
       renderAll();
-      if (wasAway) showToast('無操作が続いたため、ホーム画面へ戻りました', 'info');
+      if (wasAway) showToast('5分間操作がなかったため、ホーム画面へ戻りました', 'info');
     }
     function openTimerSettingsModal() {
       openModal('無操作自動復帰タイマー設定', `
         <div class="space-y-4">
           <p class="text-sm text-slate-600 leading-relaxed">操作がない状態が続くと、自動的に<strong>ホーム画面</strong>へ戻ります（標準：5分）。</p>
           <div class="grid grid-cols-3 gap-2">
-            <button type="button" data-limit="300" class="timer-opt-btn tap-target px-3 py-2.5 rounded-xl border text-sm font-semibold ${state.inactivityLimitSec === 300 ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-700 border-slate-200'}">5分 (標準)</button>
-            <button type="button" data-limit="60" class="timer-opt-btn tap-target px-3 py-2.5 rounded-xl border text-sm font-semibold ${state.inactivityLimitSec === 60 ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-700 border-slate-200'}">1分</button>
-            <button type="button" data-limit="15" class="timer-opt-btn tap-target px-3 py-2.5 rounded-xl border text-sm font-semibold ${state.inactivityLimitSec === 15 ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-700 border-slate-200'}">15秒 (テスト)</button>
+            <button type="button" data-limit="300" class="timer-opt-btn tap-target px-3 py-2.5 rounded-xl border-2 text-sm font-semibold ${state.inactivityLimitSec === 300 ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-700 border-slate-300'}">5分 (標準)</button>
+            <button type="button" data-limit="60" class="timer-opt-btn tap-target px-3 py-2.5 rounded-xl border-2 text-sm font-semibold ${state.inactivityLimitSec === 60 ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-700 border-slate-300'}">1分</button>
+            <button type="button" data-limit="15" class="timer-opt-btn tap-target px-3 py-2.5 rounded-xl border-2 text-sm font-semibold ${state.inactivityLimitSec === 15 ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-700 border-slate-300'}">15秒 (テスト)</button>
           </div>
         </div>
       `, `<button type="button" id="closeTimerModalBtn" class="tap-target px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold">閉じる</button>`);
@@ -388,13 +475,16 @@
     function renderPersistentStaffStrip() {
       const strip = document.getElementById('persistentStaffStrip'), listEl = document.getElementById('persistentStaffStripList');
       const hiddenViews = ['home', 'med-support', 'ward-manual', 'other-mgmt'];
-      if (hiddenViews.includes(state.view)) { strip.classList.add('hidden'); return; }
+      if (hiddenViews.includes(state.view)) {
+        strip.classList.add('hidden');
+        return;
+      }
       strip.classList.remove('hidden');
       listEl.innerHTML = `<span class="text-[11px] font-bold text-slate-500 shrink-0 mr-1">スタッフ:</span>` +
         state.data.staff.map(s => {
           const st = getStaffAlertStatus(s.id);
           const isSelected = state.selectedStaffId === s.id && state.view === 'staff-detail';
-          return `<button type="button" data-strip-staff="${esc(s.id)}" class="strip-staff-btn px-3 py-1.5 rounded-xl border text-xs font-bold shrink-0 transition-all ${st.cardClass} ${isSelected ? 'ring-2 ring-blue-700 ring-offset-1' : ''}">${esc(s.name)}</button>`;
+          return `<button type="button" data-strip-staff="${esc(s.id)}" class="strip-staff-btn px-3 py-1.5 rounded-xl border-2 text-xs font-bold shrink-0 transition-all ${st.cardClass} ${isSelected ? 'ring-2 ring-blue-700 ring-offset-1' : ''}">${esc(s.name)}</button>`;
         }).join('');
       listEl.querySelectorAll('.strip-staff-btn').forEach(btn => {
         btn.addEventListener('click', () => { state.selectedStaffId = btn.dataset.stripStaff; state.view = 'staff-detail'; renderAll(); });
@@ -404,28 +494,26 @@
     function renderHomeView(main) {
       const count = state.data.staff.length;
       let gridClass = 'grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5';
-      let cardClass = 'rounded-2xl border-2 px-4 py-6 sm:py-7 gap-1';
-      let nameClass = 'text-base sm:text-lg font-bold tracking-wide';
-      let badgeClass = 'text-[11px] font-semibold opacity-80';
+      let cardClass = 'rounded-2xl border-[3px] px-4 py-6 sm:py-7 gap-1.5';
+      let nameClass = 'text-xl sm:text-2xl font-bold tracking-wide';
+      let badgeClass = 'text-xs font-bold opacity-85';
 
       if (count > 18) {
-        // iPad縦向き(portrait)は4列×最大8行(32名分)、横向き(landscape)は6列×最大5行(30名分)で1画面に収める
         gridClass = 'grid-cols-3 sm:grid-cols-4 landscape:grid-cols-6 gap-2 sm:gap-3 landscape:gap-2.5';
-        cardClass = 'rounded-xl border-2 px-2 py-3 sm:py-3.5 landscape:py-2.5 gap-0.5';
-        nameClass = 'text-xs sm:text-sm font-bold leading-tight truncate w-full';
-        badgeClass = 'text-[10px] font-semibold opacity-85 leading-none';
+        cardClass = 'rounded-xl border-[3px] px-2 py-2.5 sm:py-3 landscape:py-2 gap-0.5';
+        nameClass = 'text-base sm:text-lg landscape:text-base font-bold leading-tight truncate w-full';
+        badgeClass = 'text-[10px] font-bold opacity-85 leading-none';
       } else if (count > 9) {
-        // 10〜18名: 縦向きは3列×最大6行、横向きは5列×最大4行
         gridClass = 'grid-cols-3 sm:grid-cols-3 landscape:grid-cols-5 gap-2.5 sm:gap-4 landscape:gap-3.5';
-        cardClass = 'rounded-xl border-2 px-3 py-4 sm:py-5 landscape:py-4 gap-0.5';
-        nameClass = 'text-sm sm:text-base font-bold leading-tight truncate w-full';
-        badgeClass = 'text-[11px] font-semibold opacity-85 leading-none';
+        cardClass = 'rounded-xl border-[3px] px-3 py-3.5 sm:py-4.5 landscape:py-3.5 gap-1';
+        nameClass = 'text-lg sm:text-xl font-bold leading-tight truncate w-full';
+        badgeClass = 'text-[11px] font-bold opacity-85 leading-none';
       }
 
       main.innerHTML = `
         <div class="max-w-6xl mx-auto flex flex-col justify-between h-full gap-3">
           <section aria-label="ホーム画面スタッフ" class="flex-1 flex flex-col justify-center">
-            ${count === 0 ? `<div class="py-16 text-center text-slate-500 text-sm border-2 border-dashed border-slate-200 rounded-2xl">スタッフが登録されていません。「スタッフ設定」から追加してください。</div>` : `
+            ${count === 0 ? `<div class="py-16 text-center text-slate-500 text-sm border-[3px] border-dashed border-slate-300 rounded-2xl">スタッフが登録されていません。「スタッフ設定」から追加してください。</div>` : `
               <div class="grid ${gridClass}">
                 ${state.data.staff.map(s => {
                   const st = getStaffAlertStatus(s.id);
@@ -438,9 +526,9 @@
             <div class="border-t-4 border-[#4472c4]"></div>
             <h2 class="text-sm sm:text-base font-bold text-slate-800 px-1">病棟メニュー</h2>
             <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
-              <button type="button" data-menu-nav="med-support" class="menu-btn-blue tap-target rounded-2xl border-2 px-2 sm:px-4 py-3.5 sm:py-5 landscape:py-4 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"><i data-lucide="pill" class="w-5 h-5 text-blue-900 shrink-0"></i><span class="text-xs sm:text-base font-bold">薬剤サポート</span></button>
-              <button type="button" data-menu-nav="ward-manual" class="menu-btn-blue tap-target rounded-2xl border-2 px-2 sm:px-4 py-3.5 sm:py-5 landscape:py-4 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"><i data-lucide="book-open" class="w-5 h-5 text-blue-900 shrink-0"></i><span class="text-xs sm:text-base font-bold">病棟マニュアル</span></button>
-              <button type="button" data-menu-nav="other-mgmt" class="menu-btn-blue tap-target rounded-2xl border-2 px-2 sm:px-4 py-3.5 sm:py-5 landscape:py-4 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"><i data-lucide="settings-2" class="w-5 h-5 text-blue-900 shrink-0"></i><span class="text-xs sm:text-base font-bold">その他管理</span></button>
+              <button type="button" data-menu-nav="med-support" class="menu-btn-blue tap-target rounded-2xl border-[3px] px-2 sm:px-4 py-3.5 sm:py-5 landscape:py-4 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"><i data-lucide="pill" class="w-5 h-5 text-blue-900 shrink-0"></i><span class="text-sm sm:text-lg font-bold">薬剤サポート</span></button>
+              <button type="button" data-menu-nav="ward-manual" class="menu-btn-blue tap-target rounded-2xl border-[3px] px-2 sm:px-4 py-3.5 sm:py-5 landscape:py-4 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"><i data-lucide="book-open" class="w-5 h-5 text-blue-900 shrink-0"></i><span class="text-sm sm:text-lg font-bold">病棟マニュアル</span></button>
+              <button type="button" data-menu-nav="other-mgmt" class="menu-btn-blue tap-target rounded-2xl border-[3px] px-2 sm:px-4 py-3.5 sm:py-5 landscape:py-4 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"><i data-lucide="settings-2" class="w-5 h-5 text-blue-900 shrink-0"></i><span class="text-sm sm:text-lg font-bold">その他管理</span></button>
             </div>
           </section>
         </div>
@@ -464,19 +552,19 @@
 
       main.innerHTML = `
         <div class="max-w-4xl mx-auto space-y-5">
-          <div class="rounded-2xl border-2 p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 ${st.cardClass}">
+          <div class="rounded-2xl border-[3px] p-4 sm:p-5 flex flex-wrap items-center justify-between gap-3 ${st.cardClass}">
             <div>
-              <div class="flex items-center gap-2.5"><h2 class="text-xl font-bold text-slate-900">${esc(staff.name)}</h2><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${st.pillClass}">${esc(st.label)}</span></div>
+              <div class="flex items-center gap-2.5"><h2 class="text-xl sm:text-2xl font-bold text-slate-900">${esc(staff.name)}</h2><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${st.pillClass}">${esc(st.label)}</span></div>
               <p class="text-xs sm:text-sm text-slate-700 mt-1">${esc(staff.team || 'チーム未設定')}${staff.note ? ` ・ ${esc(staff.note)}` : ''}</p>
             </div>
-            <button type="button" id="backToHomeBtn" class="tap-target px-4 py-2 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold">ホーム画面へ戻る</button>
+            <button type="button" id="backToHomeBtn" class="tap-target px-4 py-2 rounded-xl bg-white border-2 border-slate-300 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold">ホーム画面へ戻る</button>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="px-5 py-3.5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
-              <h3 class="text-sm font-bold text-slate-800">対象課題一覧（${eligibleTasks.length}件）</h3>
+          <div class="bg-white rounded-2xl border-2 border-slate-300 shadow-xs overflow-hidden">
+            <div class="px-5 py-3.5 border-b-2 border-slate-200 bg-slate-50 flex items-center justify-between">
+              <h3 class="text-sm font-bold text-slate-800">対象課題一覧（${eligibleTasks.length}件・未完了の期限順）</h3>
               <span class="text-xs text-slate-500">タップして完了／未完了を切り替え</span>
             </div>
-            <div class="divide-y divide-slate-100">
+            <div class="divide-y-2 divide-slate-100">
               ${eligibleTasks.length === 0 ? `<div class="py-10 text-center text-sm text-slate-500">対象の課題はありません。</div>` : eligibleTasks.map(t => {
                 const completed = (t.completedStaffIds || []).includes(staff.id);
                 const days = calcDaysUntil(t.dueDate);
@@ -486,12 +574,12 @@
                   else if (days <= 10) dueTag = `<span class="px-2 py-0.5 rounded text-[11px] font-bold bg-amber-500 text-white">あと${days}日 (黄)</span>`;
                 }
                 return `
-                  <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${completed ? 'bg-slate-50/60 opacity-75' : 'bg-white'}">
+                  <div class="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${completed ? 'bg-slate-50/70 opacity-75' : 'bg-white'}">
                     <div class="space-y-1">
                       <div class="flex flex-wrap items-center gap-2"><span class="font-bold text-sm sm:text-base ${completed ? 'line-through text-slate-500' : 'text-slate-900'}">${esc(t.title)}</span><span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-100 text-blue-900">${esc(t.media || 'その他')}</span>${dueTag}</div>
                       <div class="text-xs text-slate-600">期限: <strong class="font-mono">${esc(t.dueDate || '未設定')}</strong></div>
                     </div>
-                    <button type="button" data-toggle-staff-task="${esc(t.id)}" class="tap-target px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border transition-colors ${completed ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">${completed ? '✓ 完了済み' : '未完了（タップで完了）'}</button>
+                    <button type="button" data-toggle-staff-task="${esc(t.id)}" class="tap-target px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition-colors ${completed ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-100'}">${completed ? '✓ 完了済み' : '未完了（タップで完了）'}</button>
                   </div>
                 `;
               }).join('')}
@@ -528,8 +616,8 @@
         const filteredStaff = state.data.staff.filter(s => state.taskStaffFilter === 'all' || getStaffStatusForTask(selectedTask, s.id) === state.taskStaffFilter);
 
         staffPanelHtml = `
-          <section class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
-            <div class="p-4 sm:p-5 border-b border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
+          <section class="bg-white rounded-2xl border-2 border-slate-300 shadow-xs overflow-hidden">
+            <div class="p-4 sm:p-5 border-b-2 border-slate-200 bg-slate-50 flex flex-wrap items-center justify-between gap-3">
               <div>
                 <div class="flex flex-wrap items-center gap-2">
                   <h3 class="text-base sm:text-lg font-bold text-slate-900">「${esc(selectedTask.title)}」のスタッフ別状況</h3>
@@ -539,28 +627,28 @@
                 <p class="text-xs text-slate-500 mt-1">未完了のスタッフを確認し、完了／未完了や「対象外」の設定を切り替えられます</p>
               </div>
               <div class="flex items-center gap-1.5 flex-wrap">
-                <button type="button" data-ts-filter="all" class="ts-filter-btn tap-target px-3 py-1.5 rounded-xl text-xs font-bold border ${state.taskStaffFilter === 'all' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-slate-200'}">全員 (${state.data.staff.length})</button>
-                <button type="button" data-ts-filter="incomplete" class="ts-filter-btn tap-target px-3 py-1.5 rounded-xl text-xs font-bold border ${state.taskStaffFilter === 'incomplete' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-rose-700 border-rose-200'}">未完了 (${incompleteCount})</button>
-                <button type="button" data-ts-filter="completed" class="ts-filter-btn tap-target px-3 py-1.5 rounded-xl text-xs font-bold border ${state.taskStaffFilter === 'completed' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-200'}">完了 (${completedCount})</button>
-                <button type="button" data-ts-filter="excluded" class="ts-filter-btn tap-target px-3 py-1.5 rounded-xl text-xs font-bold border ${state.taskStaffFilter === 'excluded' ? 'bg-slate-600 text-white border-slate-600' : 'bg-white text-slate-600 border-slate-300'}">対象外 (${excludedCount})</button>
+                <button type="button" data-ts-filter="all" class="ts-filter-btn tap-target px-3 py-1.5 rounded-xl text-xs font-bold border-2 ${state.taskStaffFilter === 'all' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-slate-300'}">全員 (${state.data.staff.length})</button>
+                <button type="button" data-ts-filter="incomplete" class="ts-filter-btn tap-target px-3 py-1.5 rounded-xl text-xs font-bold border-2 ${state.taskStaffFilter === 'incomplete' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-rose-700 border-rose-300'}">未完了 (${incompleteCount})</button>
+                <button type="button" data-ts-filter="completed" class="ts-filter-btn tap-target px-3 py-1.5 rounded-xl text-xs font-bold border-2 ${state.taskStaffFilter === 'completed' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-300'}">完了 (${completedCount})</button>
+                <button type="button" data-ts-filter="excluded" class="ts-filter-btn tap-target px-3 py-1.5 rounded-xl text-xs font-bold border-2 ${state.taskStaffFilter === 'excluded' ? 'bg-slate-600 text-white border-slate-600' : 'bg-white text-slate-600 border-slate-300'}">対象外 (${excludedCount})</button>
               </div>
             </div>
             <div class="p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               ${filteredStaff.length === 0 ? `<div class="col-span-full py-8 text-center text-sm text-slate-500">該当するスタッフはいません</div>` : filteredStaff.map(s => {
                 const st = getStaffStatusForTask(selectedTask, s.id);
-                const cardCls = st === 'incomplete' ? 'border-rose-300 bg-rose-50/70' : st === 'completed' ? 'border-emerald-300 bg-emerald-50/60' : 'border-slate-200 bg-slate-100/80 opacity-80';
+                const cardCls = st === 'incomplete' ? 'border-rose-400 bg-rose-50/70' : st === 'completed' ? 'border-emerald-400 bg-emerald-50/60' : 'border-slate-300 bg-slate-100/80 opacity-80';
                 const badgeCls = st === 'incomplete' ? 'bg-rose-600 text-white' : st === 'completed' ? 'bg-emerald-600 text-white' : 'bg-slate-500 text-white';
                 const badgeLabel = st === 'incomplete' ? '未完了' : st === 'completed' ? '完了' : '対象外';
                 return `
                   <div class="rounded-xl border-2 p-3.5 flex flex-col justify-between gap-3 ${cardCls}">
                     <div class="flex items-center justify-between gap-2">
-                      <div><div class="font-bold text-sm sm:text-base text-slate-900">${esc(s.name)}</div><div class="text-[11px] text-slate-600">${esc(s.team || 'チーム未設定')}</div></div>
+                      <div><div class="font-bold text-base sm:text-lg text-slate-900">${esc(s.name)}</div><div class="text-[11px] text-slate-600">${esc(s.team || 'チーム未設定')}</div></div>
                       <span class="px-2.5 py-0.5 rounded-full text-xs font-bold shrink-0 ${badgeCls}">${badgeLabel}</span>
                     </div>
                     <div class="flex items-center gap-1.5">
-                      <button type="button" data-set-staff-task="${esc(s.id)}" data-mode="incomplete" class="flex-1 tap-target py-1.5 px-2 rounded-lg text-xs font-bold border transition-colors ${st === 'incomplete' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">未完了</button>
-                      <button type="button" data-set-staff-task="${esc(s.id)}" data-mode="completed" class="flex-1 tap-target py-1.5 px-2 rounded-lg text-xs font-bold border transition-colors ${st === 'completed' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">完了</button>
-                      <button type="button" data-set-staff-task="${esc(s.id)}" data-mode="excluded" class="flex-1 tap-target py-1.5 px-2 rounded-lg text-xs font-bold border transition-colors ${st === 'excluded' ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}">対象外</button>
+                      <button type="button" data-set-staff-task="${esc(s.id)}" data-mode="incomplete" class="flex-1 tap-target py-1.5 px-2 rounded-lg text-xs font-bold border-2 transition-colors ${st === 'incomplete' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">未完了</button>
+                      <button type="button" data-set-staff-task="${esc(s.id)}" data-mode="completed" class="flex-1 tap-target py-1.5 px-2 rounded-lg text-xs font-bold border-2 transition-colors ${st === 'completed' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">完了</button>
+                      <button type="button" data-set-staff-task="${esc(s.id)}" data-mode="excluded" class="flex-1 tap-target py-1.5 px-2 rounded-lg text-xs font-bold border-2 transition-colors ${st === 'excluded' ? 'bg-slate-700 text-white border-slate-700' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}">対象外</button>
                     </div>
                   </div>
                 `;
@@ -572,20 +660,20 @@
 
       main.innerHTML = `
         <div class="max-w-5xl mx-auto space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+          <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
             <div><h2 class="text-lg font-bold text-slate-900">課題設定</h2><p class="text-xs sm:text-sm text-slate-500 mt-0.5">課題名・媒体・期限を登録し、課題を選択して未完了スタッフと対象外スタッフを設定します</p></div>
             <button type="button" id="addTaskBtn" class="tap-target px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5"><i data-lucide="plus-circle" class="w-4 h-4"></i><span>新規課題</span></button>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-wrap items-center gap-3 shadow-xs">
-            <div class="flex items-center gap-2"><label class="text-xs font-semibold text-slate-600">媒体で絞り込み:</label><select id="taskMediaFilterSelect" class="py-1.5 px-2.5 text-xs sm:text-sm bg-white border border-slate-300 rounded-lg"><option value="all">すべて</option>${MEDIA_OPTIONS.map(m => `<option value="${esc(m)}" ${state.taskFilterMedia === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
+          <div class="bg-white rounded-2xl border-2 border-slate-300 p-3.5 flex flex-wrap items-center gap-3 shadow-xs">
+            <div class="flex items-center gap-2"><label class="text-xs font-semibold text-slate-600">媒体で絞り込み:</label><select id="taskMediaFilterSelect" class="py-1.5 px-2.5 text-xs sm:text-sm bg-white border-2 border-slate-300 rounded-lg"><option value="all">すべて</option>${MEDIA_OPTIONS.map(m => `<option value="${esc(m)}" ${state.taskFilterMedia === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
             <span class="text-xs text-slate-500">課題行をタップすると下にスタッフ別状況が表示されます</span>
             <div class="ml-auto text-xs text-slate-500 font-semibold">${filteredTasks.length} 件</div>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="bg-white rounded-2xl border-2 border-slate-300 shadow-xs overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
-                <thead><tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600"><th class="py-3 px-4">課題名</th><th class="py-3 px-4">媒体</th><th class="py-3 px-4">期限</th><th class="py-3 px-4">進捗状況</th><th class="py-3 px-4 text-right">操作</th></tr></thead>
-                <tbody class="divide-y divide-slate-100 text-sm">
+                <thead><tr class="bg-slate-50 border-b-2 border-slate-200 text-xs font-bold text-slate-600"><th class="py-3 px-4">課題名</th><th class="py-3 px-4">媒体</th><th class="py-3 px-4">期限</th><th class="py-3 px-4">進捗状況</th><th class="py-3 px-4 text-right">操作</th></tr></thead>
+                <tbody class="divide-y divide-slate-200 text-sm">
                   ${filteredTasks.length === 0 ? `<tr><td colspan="5" class="py-10 text-center text-slate-500">該当する課題がありません</td></tr>` : filteredTasks.map(t => {
                     const isSelected = selectedTask && selectedTask.id === t.id;
                     const days = calcDaysUntil(t.dueDate);
@@ -595,8 +683,8 @@
                     const doneCount = state.data.staff.filter(s => !(t.excludedStaffIds || []).includes(s.id) && (t.completedStaffIds || []).includes(s.id)).length;
                     const remainCount = totalEligible - doneCount;
                     return `
-                      <tr data-select-task="${esc(t.id)}" class="cursor-pointer transition-colors ${isSelected ? 'bg-blue-50/90 ring-1 ring-inset ring-blue-300' : 'hover:bg-slate-50'}">
-                        <td class="py-3 px-4 font-bold text-slate-900"><div class="flex items-center gap-2">${isSelected ? `<span class="w-2 h-2 rounded-full bg-blue-700 shrink-0"></span>` : ''}<span>${esc(t.title)}</span></div></td>
+                      <tr data-select-task="${esc(t.id)}" class="cursor-pointer transition-colors ${isSelected ? 'bg-blue-50/90 ring-2 ring-inset ring-blue-400' : 'hover:bg-slate-50'}">
+                        <td class="py-3 px-4 font-bold text-slate-900"><div class="flex items-center gap-2">${isSelected ? `<span class="w-2.5 h-2.5 rounded-full bg-blue-700 shrink-0"></span>` : ''}<span>${esc(t.title)}</span></div></td>
                         <td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-md text-xs font-semibold bg-blue-100 text-blue-900">${esc(t.media || 'その他')}</span></td>
                         <td class="py-3 px-4 font-mono text-xs ${dueCls}">${esc(t.dueDate || '-')}</td>
                         <td class="py-3 px-4 text-xs"><span class="font-bold ${remainCount > 0 ? 'text-rose-600' : 'text-emerald-700'}">未完了 ${remainCount}名</span><span class="text-slate-400 mx-1">/</span><span class="text-slate-600">対象 ${totalEligible}名</span></td>
@@ -640,9 +728,9 @@
       const existing = taskId ? state.data.tasks.find(t => t.id === taskId) : null;
       openModal(existing ? '課題の編集' : '新規課題登録', `
         <form id="taskForm" class="space-y-4">
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">課題名 <span class="text-rose-500">*</span></label><input id="tfTitle" type="text" value="${esc(existing ? existing.title : '')}" placeholder="例: 医療安全研修" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" required /></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">媒体 <span class="text-rose-500">*</span></label><select id="tfMedia" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">${MEDIA_OPTIONS.map(m => `<option value="${esc(m)}" ${(existing && existing.media === m) ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">期限 <span class="text-rose-500">*</span></label><input id="tfDueDate" type="date" value="${esc(existing ? existing.dueDate : addDaysStr(14))}" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" required /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">課題名 <span class="text-rose-500">*</span></label><input id="tfTitle" type="text" value="${esc(existing ? existing.title : '')}" placeholder="例: 医療安全研修" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" required /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">媒体 <span class="text-rose-500">*</span></label><select id="tfMedia" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none">${MEDIA_OPTIONS.map(m => `<option value="${esc(m)}" ${(existing && existing.media === m) ? 'selected' : ''}>${esc(m)}</option>`).join('')}</select></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">期限 <span class="text-rose-500">*</span></label><input id="tfDueDate" type="date" value="${esc(existing ? existing.dueDate : addDaysStr(14))}" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" required /></div>
         </form>
       `, `<button type="button" id="cancelTaskModalBtn" class="tap-target px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold">キャンセル</button><button type="button" id="saveTaskModalBtn" class="tap-target px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold">保存する</button>`);
       document.getElementById('cancelTaskModalBtn').addEventListener('click', closeModal);
@@ -658,25 +746,25 @@
     function renderStaffSettingsView(main) {
       main.innerHTML = `
         <div class="max-w-5xl mx-auto space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
-            <div><h2 class="text-lg font-bold text-slate-900">スタッフ設定（現在 ${state.data.staff.length}名）</h2><p class="text-xs sm:text-sm text-slate-500 mt-0.5">スタッフの追加・編集・削除およびCSV一括取り込み（ホーム画面では30名まで1画面表示対応）</p></div>
+          <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div><h2 class="text-lg font-bold text-slate-900">スタッフ設定（現在 ${state.data.staff.length}名）</h2><p class="text-xs sm:text-sm text-slate-500 mt-0.5">スタッフの追加・編集・削除およびCSV一括取り込み</p></div>
             <div class="flex flex-wrap items-center gap-2">
               <button type="button" id="addStaffBtn" class="tap-target px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5"><i data-lucide="user-plus" class="w-4 h-4"></i><span>新規スタッフ</span></button>
               <button type="button" id="importStaffCsvBtn" class="tap-target px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-semibold flex items-center gap-1.5"><i data-lucide="upload" class="w-4 h-4"></i><span>CSV取り込み</span></button>
-              <button type="button" id="exportStaffCsvBtn" class="tap-target px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i><span>CSV出力</span></button>
-              <button type="button" id="sampleStaffCsvBtn" class="tap-target px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border border-slate-300 text-slate-600 text-xs font-medium">サンプルCSV</button>
+              <button type="button" id="exportStaffCsvBtn" class="tap-target px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-300 text-slate-700 text-xs sm:text-sm font-semibold flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i><span>CSV出力</span></button>
+              <button type="button" id="sampleStaffCsvBtn" class="tap-target px-3 py-2 rounded-xl bg-white hover:bg-slate-50 border-2 border-slate-300 text-slate-600 text-xs font-medium">サンプルCSV</button>
             </div>
           </div>
-          <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-900 flex items-start gap-2.5"><i data-lucide="file-spreadsheet" class="w-4 h-4 text-blue-700 shrink-0 mt-0.5"></i><div><strong>スタッフCSV形式（UTF-8 / Shift-JIS対応）:</strong> <code class="bg-white px-1.5 py-0.5 rounded border border-blue-200">氏名,チーム,メモ</code></div></div>
-          <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+          <div class="bg-blue-50 border-2 border-blue-200 rounded-xl p-3.5 text-xs text-blue-900 flex items-start gap-2.5"><i data-lucide="file-spreadsheet" class="w-4 h-4 text-blue-700 shrink-0 mt-0.5"></i><div><strong>スタッフCSV形式（UTF-8 / Shift-JIS対応）:</strong> <code class="bg-white px-1.5 py-0.5 rounded border border-blue-200">氏名,チーム,メモ</code></div></div>
+          <div class="bg-white rounded-2xl border-2 border-slate-300 shadow-xs overflow-hidden">
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
-                <thead><tr class="bg-slate-50 border-b border-slate-200 text-xs font-bold text-slate-600"><th class="py-3 px-4">氏名</th><th class="py-3 px-4">チーム</th><th class="py-3 px-4">メモ</th><th class="py-3 px-4">表示色</th><th class="py-3 px-4 text-right">操作</th></tr></thead>
-                <tbody class="divide-y divide-slate-100 text-sm">
+                <thead><tr class="bg-slate-50 border-b-2 border-slate-200 text-xs font-bold text-slate-600"><th class="py-3 px-4">氏名</th><th class="py-3 px-4">チーム</th><th class="py-3 px-4">メモ</th><th class="py-3 px-4">表示色</th><th class="py-3 px-4 text-right">操作</th></tr></thead>
+                <tbody class="divide-y divide-slate-200 text-sm">
                   ${state.data.staff.length === 0 ? `<tr><td colspan="5" class="py-10 text-center text-slate-500">スタッフが登録されていません</td></tr>` : state.data.staff.map(s => {
                     const st = getStaffAlertStatus(s.id);
                     const colorText = st.level === 'red' ? '赤（5日前以内）' : st.level === 'yellow' ? '黄（10日前以内）' : '青（通常）';
-                    return `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-bold text-slate-900">${esc(s.name)}</td><td class="py-3 px-4 text-slate-700">${esc(s.team || '-')}</td><td class="py-3 px-4 text-slate-600 text-xs">${esc(s.note || '-')}</td><td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${st.pillClass}">${colorText}</span></td><td class="py-3 px-4 text-right whitespace-nowrap"><button type="button" data-edit-staff="${esc(s.id)}" class="tap-target px-2.5 py-1.5 rounded-lg text-xs font-semibold text-blue-700 hover:bg-blue-50 mr-1">編集</button><button type="button" data-del-staff="${esc(s.id)}" class="tap-target px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50">削除</button></td></tr>`;
+                    return `<tr class="hover:bg-slate-50"><td class="py-3 px-4 font-bold text-base text-slate-900">${esc(s.name)}</td><td class="py-3 px-4 text-slate-700">${esc(s.team || '-')}</td><td class="py-3 px-4 text-slate-600 text-xs">${esc(s.note || '-')}</td><td class="py-3 px-4"><span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${st.pillClass}">${colorText}</span></td><td class="py-3 px-4 text-right whitespace-nowrap"><button type="button" data-edit-staff="${esc(s.id)}" class="tap-target px-2.5 py-1.5 rounded-lg text-xs font-semibold text-blue-700 hover:bg-blue-50 mr-1">編集</button><button type="button" data-del-staff="${esc(s.id)}" class="tap-target px-2.5 py-1.5 rounded-lg text-xs font-semibold text-rose-600 hover:bg-rose-50">削除</button></td></tr>`;
                   }).join('')}
                 </tbody>
               </table>
@@ -695,10 +783,10 @@
     function openStaffModal(staffId) {
       const existing = staffId ? state.data.staff.find(s => s.id === staffId) : null;
       openModal(existing ? 'スタッフ編集' : '新規スタッフ登録', `
-        <form id="staffForm" class="space-y-4">
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">氏名 <span class="text-rose-500">*</span></label><input id="sfName" type="text" value="${esc(existing ? existing.name : '')}" placeholder="例: 山田太郎" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" required /></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">チーム / 部署</label><input id="sfTeam" type="text" value="${esc(existing ? existing.team : '')}" placeholder="例: Aチーム" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" /></div>
-          <div><label class="block text-xs font-bold text-slate-700 mb-1">メモ</label><input id="sfNote" type="text" value="${esc(existing ? existing.note : '')}" placeholder="例: 新人教育担当" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" /></div>
+        <form id="staffForm" class="space-y-3.5">
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">氏名 <span class="text-rose-500">*</span></label><input id="sfName" type="text" value="${esc(existing ? existing.name : '')}" placeholder="例: 山田太郎" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" required /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">チーム / 部署</label><input id="sfTeam" type="text" value="${esc(existing ? existing.team : '')}" placeholder="例: Aチーム" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">メモ</label><input id="sfNote" type="text" value="${esc(existing ? existing.note : '')}" placeholder="例: 新人教育担当" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-sm focus:ring-2 focus:ring-blue-600 focus:outline-none" /></div>
         </form>
       `, `<button type="button" id="cancelStaffModalBtn" class="tap-target px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold">キャンセル</button><button type="button" id="saveStaffModalBtn" class="tap-target px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold">保存する</button>`);
       document.getElementById('cancelStaffModalBtn').addEventListener('click', closeModal);
@@ -728,21 +816,18 @@
     function getAllCompatDrugs() { const set = new Set(); state.data.compatibility.forEach(c => { if (c.drugA) set.add(c.drugA); if (c.drugB) set.add(c.drugB); }); return Array.from(set).sort((a, b) => a.localeCompare(b, 'ja')); }
     function findCompatPair(d1, d2) { return state.data.compatibility.find(c => (c.drugA === d1 && c.drugB === d2) || (c.drugA === d2 && c.drugB === d1)); }
 
-    function buildCompatDrugButtonsHtml() {
+    function buildCompatDrugListHtml() {
       const allDrugs = getAllCompatDrugs();
       const qCompat = state.compatSearchQuery.trim().toLowerCase();
       const filteredDrugs = allDrugs.filter(d => !qCompat || d.toLowerCase().includes(qCompat));
-      if (filteredDrugs.length === 0) return `<div class="text-xs text-slate-500 py-2">該当する薬剤が見つかりません</div>`;
+      if (filteredDrugs.length === 0) return `<span class="text-xs text-slate-400 py-2">該当する薬剤が見つかりません</span>`;
       return filteredDrugs.map(d => {
         const active = state.compatSelectedDrugs.includes(d);
-        return `<button type="button" data-toggle-drug="${esc(d)}" class="tap-target px-3 py-2 rounded-xl border text-xs sm:text-sm font-medium transition-all ${active ? 'bg-blue-50 border-blue-600 text-blue-900 font-bold' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'}">${active ? '✓ ' : '+ '}${esc(d)}</button>`;
+        return `<button type="button" data-toggle-drug="${esc(d)}" class="tap-target px-3 py-2 rounded-xl border-2 text-xs sm:text-sm font-medium transition-all ${active ? 'bg-blue-50 border-blue-600 text-blue-900 font-bold' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'}">${active ? '✓ ' : '+ '}${esc(d)}</button>`;
       }).join('');
     }
 
-    function updateCompatDrugButtonsOnly(main) {
-      const container = document.getElementById('compatDrugListContainer');
-      if (!container) return;
-      container.innerHTML = buildCompatDrugButtonsHtml();
+    function bindCompatDrugToggleEvents(container) {
       container.querySelectorAll('[data-toggle-drug]').forEach(btn => {
         btn.addEventListener('click', () => {
           const d = btn.dataset.toggleDrug;
@@ -769,8 +854,8 @@
       return filteredSusp.map(item => {
         const isNG = item.judgment.includes('不可'), isCond = !isNG && item.judgment.includes('条件');
         const badgeCls = isNG ? 'bg-rose-600 text-white' : isCond ? 'bg-amber-500 text-white' : 'bg-emerald-600 text-white';
-        const cardCls = isNG ? 'border-rose-300 bg-rose-50/50' : isCond ? 'border-amber-300 bg-amber-50/50' : 'border-emerald-200 bg-emerald-50/40';
-        return `<div class="p-4 rounded-xl border ${cardCls} space-y-2"><div class="flex flex-wrap items-start justify-between gap-2"><div><div class="font-bold text-base text-slate-900">${esc(item.drugName)}</div><div class="text-xs text-slate-500">一般名: ${esc(item.genericName || '-')}</div></div><span class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${badgeCls}">${esc(item.judgment)}</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 bg-white/70 rounded-lg p-2.5 border border-slate-200/60"><div><strong>通過チューブ:</strong> ${esc(item.tubeSize || '-')}</div><div><strong>温湯・崩壊時間:</strong> ${esc(item.tempTime || '-')}</div></div><div class="text-xs sm:text-sm text-slate-800"><strong>注意点・手技:</strong> ${esc(item.note || '-')}</div>${item.source ? `<div class="text-[11px] text-slate-500">出典: ${esc(item.source)}</div>` : ''}</div>`;
+        const cardCls = isNG ? 'border-rose-400 bg-rose-50/50' : isCond ? 'border-amber-400 bg-amber-50/50' : 'border-emerald-300 bg-emerald-50/40';
+        return `<div class="p-4 rounded-xl border-2 ${cardCls} space-y-2"><div class="flex flex-wrap items-start justify-between gap-2"><div><div class="font-bold text-base text-slate-900">${esc(item.drugName)}</div><div class="text-xs text-slate-500">一般名: ${esc(item.genericName || '-')}</div></div><span class="px-3 py-1 rounded-full text-xs font-bold shrink-0 ${badgeCls}">${esc(item.judgment)}</span></div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs text-slate-700 bg-white rounded-lg p-2.5 border border-slate-200"><div><strong>通過チューブ:</strong> ${esc(item.tubeSize || '-')}</div><div><strong>温湯・崩壊時間:</strong> ${esc(item.tempTime || '-')}</div></div><div class="text-xs sm:text-sm text-slate-800"><strong>注意点・手技:</strong> ${esc(item.note || '-')}</div>${item.source ? `<div class="text-[11px] text-slate-500">出典: ${esc(item.source)}</div>` : ''}</div>`;
       }).join('');
     }
 
@@ -793,70 +878,69 @@
 
       main.innerHTML = `
         <div class="max-w-5xl mx-auto space-y-5 pb-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+          <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-xs space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-3">
-              <div><h2 class="text-lg font-bold text-slate-900">薬剤サポート</h2><p class="text-xs sm:text-sm text-slate-500 mt-0.5">配合変化判定・簡易懸濁判定</p></div>
-              <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl">
+              <div><h2 class="text-lg font-bold text-slate-900">薬剤サポート</h2><p class="text-xs sm:text-sm text-slate-500 mt-0.5">配合変化判定・簡易懸濁判定（CSV取り込み・出力対応）</p></div>
+              <div class="flex items-center gap-1.5 bg-slate-100 p-1 rounded-xl border border-slate-200">
                 <button type="button" data-med-tab="compat" class="tap-target px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${isCompat ? 'bg-blue-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">配合変化判定 (${state.data.compatibility.length}件)</button>
                 <button type="button" data-med-tab="suspension" class="tap-target px-4 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all ${!isCompat ? 'bg-blue-700 text-white shadow-xs' : 'text-slate-600 hover:text-slate-900'}">簡易懸濁判定 (${state.data.suspension.length}件)</button>
               </div>
             </div>
-            <div class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center gap-2"><i data-lucide="info" class="w-4 h-4 text-blue-700 shrink-0"></i><span>表示される判定は登録データに基づきます。最終判断は最新の添付文書や院内薬剤部の指示もあわせてご確認ください。</span></div>
+            <div class="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 flex items-center gap-2"><i data-lucide="info" class="w-4 h-4 text-blue-700 shrink-0"></i><span>表示される判定は取り込まれたCSVデータに基づきます。最終判断は最新の添付文書や院内薬剤部の指示もあわせてご確認ください。</span></div>
           </div>
           ${isCompat ? `
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+            <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-xs space-y-4">
               <h3 class="text-base font-bold text-slate-900">1. 判定する薬剤・輸液を2つ以上選択</h3>
-              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 min-h-14 flex flex-wrap items-center gap-2">
+              <div class="p-3 rounded-xl bg-slate-50 border-2 border-slate-200 min-h-14 flex flex-wrap items-center gap-2">
                 ${state.compatSelectedDrugs.length === 0 ? `<span class="text-xs text-slate-400">下のリストから薬剤をタップして追加してください（2剤以上で自動判定）</span>` : state.compatSelectedDrugs.map(d => `<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-blue-700 text-white text-xs sm:text-sm font-semibold shadow-xs"><span>${esc(d)}</span><button type="button" data-remove-drug="${esc(d)}" class="p-0.5 rounded-full hover:bg-blue-800" aria-label="削除"><i data-lucide="x" class="w-3.5 h-3.5"></i></button></span>`).join('')}
                 ${state.compatSelectedDrugs.length > 0 ? `<button type="button" id="clearCompatDrugsBtn" class="ml-auto text-xs font-semibold text-slate-500 hover:text-rose-600 px-2 py-1">クリア</button>` : ''}
               </div>
               <div class="space-y-2.5">
-                <div class="relative"><i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i><input id="compatSearchInput" type="text" autocomplete="off" value="${esc(state.compatSearchQuery)}" placeholder="薬剤名・輸液名で絞り込み..." class="w-full pl-9 pr-3 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600" /></div>
-                <div id="compatDrugListContainer" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto custom-scroll p-1">${buildCompatDrugButtonsHtml()}</div>
+                <div class="relative"><i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i><input id="compatSearchInput" type="text" value="${esc(state.compatSearchQuery)}" placeholder="薬剤名・輸液名で絞り込み..." class="w-full pl-9 pr-3 py-2.5 text-sm bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600" /></div>
+                <div id="compatDrugListContainer" class="flex flex-wrap gap-2 max-h-48 overflow-y-auto custom-scroll p-1">${buildCompatDrugListHtml()}</div>
               </div>
             </div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+            <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-xs space-y-4">
               <h3 class="text-base font-bold text-slate-900">2. 配合変化 判定結果</h3>${overallBadge}
               ${pairs.length === 0 ? `<div class="py-8 text-center text-sm text-slate-500">薬剤を2つ以上選択すると、すべての組み合わせを判定します。</div>` : `<div class="space-y-3">${pairs.map(p => {
-                const m = p.match; let badgeCls = 'bg-slate-200 text-slate-700', cardBorder = 'border-slate-200 bg-slate-50/60', jText = 'データなし';
-                if (m) { jText = m.judgment; if (m.judgment.includes('不可')) { badgeCls = 'bg-rose-600 text-white'; cardBorder = 'border-rose-300 bg-rose-50/60'; } else if (m.judgment.includes('注意') || m.judgment.includes('条件')) { badgeCls = 'bg-amber-500 text-white'; cardBorder = 'border-amber-300 bg-amber-50/60'; } else { badgeCls = 'bg-emerald-600 text-white'; cardBorder = 'border-emerald-300 bg-emerald-50/50'; } }
-                return `<div class="p-4 rounded-xl border ${cardBorder} space-y-2"><div class="flex flex-wrap items-center justify-between gap-2"><div class="font-bold text-sm sm:text-base text-slate-900">${esc(p.d1)} <span class="text-slate-400 mx-1">×</span> ${esc(p.d2)}</div><span class="px-3 py-1 rounded-full text-xs font-bold ${badgeCls}">${esc(jText)}</span></div>${m ? `<div class="text-xs sm:text-sm text-slate-700 space-y-1"><div><strong>理由・変化:</strong> ${esc(m.reason || '-')}</div>${m.condition ? `<div><strong>対応・条件:</strong> ${esc(m.condition)}</div>` : ''}${m.source ? `<div class="text-[11px] text-slate-500">出典: ${esc(m.source)}</div>` : ''}</div>` : `<div class="text-xs text-slate-600">取り込まれた配合変化CSVにこの組み合わせの登録がありません。添付文書または薬剤部にご確認ください。</div>`}</div>`;
+                const m = p.match; let badgeCls = 'bg-slate-200 text-slate-700', cardBorder = 'border-slate-300 bg-slate-50/60', jText = 'データなし';
+                if (m) { jText = m.judgment; if (m.judgment.includes('不可')) { badgeCls = 'bg-rose-600 text-white'; cardBorder = 'border-rose-400 bg-rose-50/60'; } else if (m.judgment.includes('注意') || m.judgment.includes('条件')) { badgeCls = 'bg-amber-500 text-white'; cardBorder = 'border-amber-400 bg-amber-50/60'; } else { badgeCls = 'bg-emerald-600 text-white'; cardBorder = 'border-emerald-400 bg-emerald-50/50'; } }
+                return `<div class="p-4 rounded-xl border-2 ${cardBorder} space-y-2"><div class="flex flex-wrap items-center justify-between gap-2"><div class="font-bold text-sm sm:text-base text-slate-900">${esc(p.d1)} <span class="text-slate-400 mx-1">×</span> ${esc(p.d2)}</div><span class="px-3 py-1 rounded-full text-xs font-bold ${badgeCls}">${esc(jText)}</span></div>${m ? `<div class="text-xs sm:text-sm text-slate-700 space-y-1"><div><strong>理由・変化:</strong> ${esc(m.reason || '-')}</div>${m.condition ? `<div><strong>対応・条件:</strong> ${esc(m.condition)}</div>` : ''}${m.source ? `<div class="text-[11px] text-slate-500">出典: ${esc(m.source)}</div>` : ''}</div>` : `<div class="text-xs text-slate-600">取り込まれた配合変化CSVにこの組み合わせの登録がありません。添付文書または薬剤部にご確認ください。</div>`}</div>`;
               }).join('')}</div>`}
             </div>
-            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-              <span class="text-xs font-semibold text-slate-600">配合変化データ CSV管理</span>
+            <div class="bg-slate-50 rounded-2xl border-2 border-slate-300 p-4 flex flex-wrap items-center justify-between gap-3">
+              <span class="text-xs font-bold text-slate-600">配合変化データ管理（CSV）</span>
               <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="importCompatCsvBtn" class="tap-target px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="upload" class="w-4 h-4"></i><span>CSV取り込み</span></button>
-                <button type="button" id="exportCompatCsvBtn" class="tap-target px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i><span>CSV出力</span></button>
-                <button type="button" id="sampleCompatCsvBtn" class="tap-target px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-600 text-xs font-medium">サンプルCSV</button>
+                <button type="button" id="importCompatCsvBtn" class="tap-target px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="upload" class="w-3.5 h-3.5"></i><span>CSV取り込み</span></button>
+                <button type="button" id="exportCompatCsvBtn" class="tap-target px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-700 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>CSV出力</span></button>
+                <button type="button" id="sampleCompatCsvBtn" class="tap-target px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-600 text-xs font-medium">サンプルCSV</button>
               </div>
             </div>
           ` : `
-            <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs space-y-4">
+            <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-xs space-y-4">
               <h3 class="text-base font-bold text-slate-900">簡易懸濁 判定検索</h3>
               <div class="flex flex-col sm:flex-row gap-2.5">
-                <div class="relative flex-1"><i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i><input id="suspSearchInput" type="text" autocomplete="off" value="${esc(state.suspSearchQuery)}" placeholder="商品名・一般名で検索（例: アムロジピン, ニフェジピン）" class="w-full pl-9 pr-3 py-2.5 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600" /></div>
+                <div class="relative flex-1"><i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i><input id="suspSearchInput" type="text" value="${esc(state.suspSearchQuery)}" placeholder="商品名・一般名で検索（例: アムロジピン, ニフェジピン）" class="w-full pl-9 pr-3 py-2.5 text-sm bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600" /></div>
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <button type="button" data-susp-filter="all" class="susp-filter-btn tap-target px-3 py-2 rounded-xl text-xs font-semibold border ${state.suspJudgmentFilter === 'all' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-200'}">すべて</button>
-                  <button type="button" data-susp-filter="ok" class="susp-filter-btn tap-target px-3 py-2 rounded-xl text-xs font-semibold border ${state.suspJudgmentFilter === 'ok' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-200'}">懸濁可</button>
-                  <button type="button" data-susp-filter="cond" class="susp-filter-btn tap-target px-3 py-2 rounded-xl text-xs font-semibold border ${state.suspJudgmentFilter === 'cond' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-200'}">条件付可</button>
-                  <button type="button" data-susp-filter="ng" class="susp-filter-btn tap-target px-3 py-2 rounded-xl text-xs font-semibold border ${state.suspJudgmentFilter === 'ng' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-rose-700 border-rose-200'}">懸濁不可</button>
+                  <button type="button" data-susp-filter="all" class="susp-filter-btn tap-target px-3 py-2 rounded-xl text-xs font-semibold border-2 ${state.suspJudgmentFilter === 'all' ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300'}">すべて</button>
+                  <button type="button" data-susp-filter="ok" class="susp-filter-btn tap-target px-3 py-2 rounded-xl text-xs font-semibold border-2 ${state.suspJudgmentFilter === 'ok' ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-emerald-700 border-emerald-300'}">懸濁可</button>
+                  <button type="button" data-susp-filter="cond" class="susp-filter-btn tap-target px-3 py-2 rounded-xl text-xs font-semibold border-2 ${state.suspJudgmentFilter === 'cond' ? 'bg-amber-500 text-white border-amber-500' : 'bg-white text-amber-700 border-amber-300'}">条件付可</button>
+                  <button type="button" data-susp-filter="ng" class="susp-filter-btn tap-target px-3 py-2 rounded-xl text-xs font-semibold border-2 ${state.suspJudgmentFilter === 'ng' ? 'bg-rose-600 text-white border-rose-600' : 'bg-white text-rose-700 border-rose-300'}">懸濁不可</button>
                 </div>
               </div>
               <div id="suspListContainer" class="space-y-3">${buildSuspListHtml()}</div>
             </div>
-            <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-              <span class="text-xs font-semibold text-slate-600">簡易懸濁データ CSV管理</span>
+            <div class="bg-slate-50 rounded-2xl border-2 border-slate-300 p-4 flex flex-wrap items-center justify-between gap-3">
+              <span class="text-xs font-bold text-slate-600">簡易懸濁データ管理（CSV）</span>
               <div class="flex flex-wrap items-center gap-2">
-                <button type="button" id="importSuspCsvBtn" class="tap-target px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="upload" class="w-4 h-4"></i><span>CSV取り込み</span></button>
-                <button type="button" id="exportSuspCsvBtn" class="tap-target px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i><span>CSV出力</span></button>
-                <button type="button" id="sampleSuspCsvBtn" class="tap-target px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-600 text-xs font-medium">サンプルCSV</button>
+                <button type="button" id="importSuspCsvBtn" class="tap-target px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="upload" class="w-3.5 h-3.5"></i><span>CSV取り込み</span></button>
+                <button type="button" id="exportSuspCsvBtn" class="tap-target px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-700 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>CSV出力</span></button>
+                <button type="button" id="sampleSuspCsvBtn" class="tap-target px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-600 text-xs font-medium">サンプルCSV</button>
               </div>
             </div>
           `}
         </div>
       `;
-
       main.querySelectorAll('[data-med-tab]').forEach(btn => btn.addEventListener('click', () => { state.medTab = btn.dataset.medTab; renderAll(); }));
       if (isCompat) {
         document.getElementById('importCompatCsvBtn').addEventListener('click', () => document.getElementById('csvInputCompat').click());
@@ -865,11 +949,16 @@
           showToast('配合変化CSVを出力しました', 'success');
         });
         document.getElementById('sampleCompatCsvBtn').addEventListener('click', () => { downloadCSV('compatibility_sample.csv', ['薬剤A', '薬剤B', '判定', '理由', '対応条件', '出典'], [['セフトリアキソンナトリウム(ロセフィン)', 'リンゲル液・乳酸リンゲル液(ラクテック等)', '配合不可', 'カルシウム塩析出のため禁忌', '別ルートまたは前後フラッシュ', '添付文書'], ['メロペネム(メロペン)', '生理食塩液', '配合可', '溶解後速やかに使用', '3時間以内に投与完了', '添付文書']]); showToast('配合変化サンプルCSVをダウンロードしました', 'info'); });
-        document.getElementById('compatSearchInput').addEventListener('input', (e) => {
+
+        const compatInput = document.getElementById('compatSearchInput');
+        const compatContainer = document.getElementById('compatDrugListContainer');
+        bindCompatDrugToggleEvents(compatContainer);
+        compatInput.addEventListener('input', (e) => {
           state.compatSearchQuery = e.target.value;
-          updateCompatDrugButtonsOnly(main);
+          compatContainer.innerHTML = buildCompatDrugListHtml();
+          bindCompatDrugToggleEvents(compatContainer);
         });
-        main.querySelectorAll('[data-toggle-drug]').forEach(btn => btn.addEventListener('click', () => { const d = btn.dataset.toggleDrug; state.compatSelectedDrugs = state.compatSelectedDrugs.includes(d) ? state.compatSelectedDrugs.filter(x => x !== d) : [...state.compatSelectedDrugs, d]; renderAll(); }));
+
         main.querySelectorAll('[data-remove-drug]').forEach(btn => btn.addEventListener('click', () => { state.compatSelectedDrugs = state.compatSelectedDrugs.filter(x => x !== btn.dataset.removeDrug); renderAll(); }));
         const clearBtn = document.getElementById('clearCompatDrugsBtn'); if (clearBtn) clearBtn.addEventListener('click', () => { state.compatSelectedDrugs = []; renderAll(); });
       } else {
@@ -879,11 +968,14 @@
           showToast('簡易懸濁CSVを出力しました', 'success');
         });
         document.getElementById('sampleSuspCsvBtn').addEventListener('click', () => { downloadCSV('suspension_sample.csv', ['薬剤名', '一般名', '判定', '通過チューブ', '温湯時間', '注意点', '出典'], [['アムロジピンOD錠 5mg', 'アムロジピンベシル酸塩', '懸濁可', '8Fr以上', '約55℃ 10分', 'OD錠のため速やかに崩壊', '簡易懸濁法ハンドブック'], ['ニフェジピンCR錠 20mg', 'ニフェジピン', '懸濁不可', '適用外', '適用外', '徐放錠のため粉砕・懸濁不可', '添付文書']]); showToast('簡易懸濁サンプルCSVをダウンロードしました', 'info'); });
-        document.getElementById('suspSearchInput').addEventListener('input', (e) => {
+
+        const suspInput = document.getElementById('suspSearchInput');
+        const suspContainer = document.getElementById('suspListContainer');
+        suspInput.addEventListener('input', (e) => {
           state.suspSearchQuery = e.target.value;
-          const container = document.getElementById('suspListContainer');
-          if (container) container.innerHTML = buildSuspListHtml();
+          suspContainer.innerHTML = buildSuspListHtml();
         });
+
         main.querySelectorAll('.susp-filter-btn').forEach(btn => btn.addEventListener('click', () => { state.suspJudgmentFilter = btn.dataset.suspFilter; renderAll(); }));
       }
     }
@@ -891,11 +983,11 @@
     function buildManualCardsHtml() {
       const q = state.manualSearchQuery.trim().toLowerCase();
       const filtered = state.data.manuals.filter(m => (state.manualCategoryFilter === 'all' || m.category === state.manualCategoryFilter) && (!q || m.title.toLowerCase().includes(q) || m.content.toLowerCase().includes(q)));
-      if (filtered.length === 0) return `<div class="col-span-full py-10 text-center text-sm text-slate-500 bg-white rounded-2xl border border-slate-200">該当するマニュアルがありません</div>`;
-      return filtered.map(m => `<article class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-3"><div class="space-y-2"><div class="flex items-center justify-between gap-2"><span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-100 text-blue-900">${esc(m.category || '一般')}</span><span class="text-[11px] text-slate-400">更新: ${esc(m.updatedAt || '-')}</span></div><h3 class="text-base font-bold text-slate-900">${esc(m.title)}</h3><p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">${esc(m.content)}</p></div><div class="flex justify-end pt-2 border-t border-slate-100"><button type="button" data-del-manual="${esc(m.id)}" class="text-xs font-semibold text-rose-600 hover:underline px-2 py-1">削除</button></div></article>`).join('');
+      if (filtered.length === 0) return `<div class="col-span-full py-10 text-center text-sm text-slate-500 bg-white rounded-2xl border-2 border-slate-300">該当するマニュアルがありません</div>`;
+      return filtered.map(m => `<article class="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-xs flex flex-col justify-between gap-3"><div class="space-y-2"><div class="flex items-center justify-between gap-2"><span class="px-2.5 py-0.5 rounded-md text-xs font-bold bg-blue-100 text-blue-900">${esc(m.category || '一般')}</span><span class="text-[11px] text-slate-400">更新: ${esc(m.updatedAt || '-')}</span></div><h3 class="text-base font-bold text-slate-900">${esc(m.title)}</h3><p class="text-xs sm:text-sm text-slate-700 whitespace-pre-line leading-relaxed">${esc(m.content)}</p></div><div class="flex justify-end pt-2 border-t border-slate-200"><button type="button" data-del-manual="${esc(m.id)}" class="text-xs font-semibold text-rose-600 hover:underline px-2 py-1">削除</button></div></article>`).join('');
     }
 
-    function bindManualDeleteButtons(container) {
+    function bindManualDeleteEvents(container) {
       container.querySelectorAll('[data-del-manual]').forEach(btn => {
         btn.addEventListener('click', () => {
           state.data.manuals = state.data.manuals.filter(x => x.id !== btn.dataset.delManual);
@@ -910,20 +1002,21 @@
       const categories = ['all', ...Array.from(new Set(state.data.manuals.map(m => m.category).filter(Boolean)))];
       main.innerHTML = `
         <div class="max-w-5xl mx-auto space-y-5 pb-4">
-          <div class="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
-            <div><h2 class="text-lg font-bold text-slate-900">病棟マニュアル</h2><p class="text-xs sm:text-sm text-slate-500 mt-0.5">病棟内の標準手順・安全マニュアルの閲覧・登録</p></div>
+          <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-xs flex flex-wrap items-center justify-between gap-3">
+            <div><h2 class="text-lg font-bold text-slate-900">病棟マニュアル</h2><p class="text-xs sm:text-sm text-slate-500 mt-0.5">病棟内の標準手順・安全マニュアルの閲覧・登録・CSV入出力</p></div>
             <button type="button" id="addManualBtn" class="tap-target px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5"><i data-lucide="plus" class="w-4 h-4"></i><span>マニュアル追加</span></button>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-3.5 flex flex-col sm:flex-row gap-3 shadow-xs">
-            <div class="relative flex-1"><i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i><input id="manualSearchInput" type="text" autocomplete="off" value="${esc(state.manualSearchQuery)}" placeholder="キーワードでマニュアルを検索..." class="w-full pl-9 pr-3 py-2 text-sm bg-white border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600" /></div>
-            <div class="flex items-center gap-1.5 flex-wrap">${categories.map(c => `<button type="button" data-manual-cat="${esc(c)}" class="manual-cat-btn tap-target px-3 py-1.5 rounded-xl text-xs font-semibold border ${state.manualCategoryFilter === c ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-700 border-slate-200'}">${c === 'all' ? 'すべて' : esc(c)}</button>`).join('')}</div>
+          <div class="bg-white rounded-2xl border-2 border-slate-300 p-3.5 flex flex-col sm:flex-row gap-3 shadow-xs">
+            <div class="relative flex-1"><i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i><input id="manualSearchInput" type="text" value="${esc(state.manualSearchQuery)}" placeholder="キーワードでマニュアルを検索..." class="w-full pl-9 pr-3 py-2 text-sm bg-white border-2 border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-blue-600" /></div>
+            <div class="flex items-center gap-1.5 flex-wrap">${categories.map(c => `<button type="button" data-manual-cat="${esc(c)}" class="manual-cat-btn tap-target px-3 py-1.5 rounded-xl text-xs font-semibold border-2 ${state.manualCategoryFilter === c ? 'bg-blue-700 text-white border-blue-700' : 'bg-white text-slate-700 border-slate-300'}">${c === 'all' ? 'すべて' : esc(c)}</button>`).join('')}</div>
           </div>
           <div id="manualCardsContainer" class="grid grid-cols-1 md:grid-cols-2 gap-4">${buildManualCardsHtml()}</div>
-          <div class="bg-slate-50 rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-            <span class="text-xs font-semibold text-slate-600">病棟マニュアル CSV管理</span>
+          <div class="bg-slate-50 rounded-2xl border-2 border-slate-300 p-4 flex flex-wrap items-center justify-between gap-3">
+            <span class="text-xs font-bold text-slate-600">マニュアルデータ管理（CSV）</span>
             <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="importManualCsvBtn" class="tap-target px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="upload" class="w-4 h-4"></i><span>CSV取り込み</span></button>
-              <button type="button" id="exportManualCsvBtn" class="tap-target px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border border-slate-300 text-slate-700 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i><span>CSV出力</span></button>
+              <button type="button" id="importManualCsvBtn" class="tap-target px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold flex items-center gap-1.5"><i data-lucide="upload" class="w-3.5 h-3.5"></i><span>CSV取り込み</span></button>
+              <button type="button" id="exportManualCsvBtn" class="tap-target px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-700 text-xs font-semibold flex items-center gap-1.5"><i data-lucide="download" class="w-3.5 h-3.5"></i><span>CSV出力</span></button>
+              <button type="button" id="sampleManualCsvBtn" class="tap-target px-3 py-2 rounded-xl bg-white hover:bg-slate-100 border-2 border-slate-300 text-slate-600 text-xs font-medium">サンプルCSV</button>
             </div>
           </div>
         </div>
@@ -934,20 +1027,31 @@
         downloadCSV('ward_manuals_export.csv', ['カテゴリ', 'タイトル', '更新日', '内容'], state.data.manuals.map(m => [m.category, m.title, m.updatedAt, m.content]));
         showToast('病棟マニュアルCSVを出力しました', 'success');
       });
-      document.getElementById('manualSearchInput').addEventListener('input', (e) => {
-        state.manualSearchQuery = e.target.value;
-        const container = document.getElementById('manualCardsContainer');
-        if (container) {
-          container.innerHTML = buildManualCardsHtml();
-          bindManualDeleteButtons(container);
-        }
+      document.getElementById('sampleManualCsvBtn').addEventListener('click', () => {
+        downloadCSV('ward_manuals_sample.csv', ['カテゴリ', 'タイトル', '内容'], [['医療安全', '転倒転落予防対策', '1. 入院時のアセスメント実施\n2. 離床センサーの適切な設定']]);
+        showToast('マニュアル用サンプルCSVをダウンロードしました', 'info');
       });
+
+      const manualInput = document.getElementById('manualSearchInput');
+      const manualContainer = document.getElementById('manualCardsContainer');
+      bindManualDeleteEvents(manualContainer);
+      manualInput.addEventListener('input', (e) => {
+        state.manualSearchQuery = e.target.value;
+        manualContainer.innerHTML = buildManualCardsHtml();
+        bindManualDeleteEvents(manualContainer);
+      });
+
       main.querySelectorAll('.manual-cat-btn').forEach(btn => btn.addEventListener('click', () => { state.manualCategoryFilter = btn.dataset.manualCat; renderAll(); }));
-      bindManualDeleteButtons(main);
     }
 
     function openManualModal() {
-      openModal('病棟マニュアル追加', `<form class="space-y-3.5"><div><label class="block text-xs font-bold text-slate-700 mb-1">カテゴリ</label><input id="mfCat" type="text" value="医療安全" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm" /></div><div><label class="block text-xs font-bold text-slate-700 mb-1">タイトル <span class="text-rose-500">*</span></label><input id="mfTitle" type="text" placeholder="例: 転倒転落予防対策" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm" required /></div><div><label class="block text-xs font-bold text-slate-700 mb-1">内容 <span class="text-rose-500">*</span></label><textarea id="mfContent" rows="5" placeholder="手順やポイントを入力..." class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-slate-900 text-sm"></textarea></div></form>`, `<button type="button" id="cancelManualBtn" class="tap-target px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold">キャンセル</button><button type="button" id="saveManualBtn" class="tap-target px-4 py-2 rounded-xl bg-blue-700 text-white text-sm font-bold">登録する</button>`);
+      openModal('病棟マニュアル追加', `
+        <form class="space-y-3.5">
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">カテゴリ</label><input id="mfCat" type="text" value="医療安全" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-sm" /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">タイトル <span class="text-rose-500">*</span></label><input id="mfTitle" type="text" placeholder="例: 転倒転落予防対策" class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-sm" required /></div>
+          <div><label class="block text-xs font-bold text-slate-700 mb-1">内容 <span class="text-rose-500">*</span></label><textarea id="mfContent" rows="5" placeholder="手順やポイントを入力..." class="w-full px-3 py-2.5 rounded-xl border-2 border-slate-300 bg-white text-slate-900 text-sm"></textarea></div>
+        </form>
+      `, `<button type="button" id="cancelManualBtn" class="tap-target px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold">キャンセル</button><button type="button" id="saveManualBtn" class="tap-target px-4 py-2 rounded-xl bg-blue-700 text-white text-sm font-bold">登録する</button>`);
       document.getElementById('cancelManualBtn').addEventListener('click', closeModal);
       document.getElementById('saveManualBtn').addEventListener('click', () => {
         const title = document.getElementById('mfTitle').value.trim(), content = document.getElementById('mfContent').value.trim();
@@ -960,14 +1064,42 @@
     function renderOtherMgmtView(main) {
       main.innerHTML = `
         <div class="max-w-4xl mx-auto space-y-5">
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs"><h2 class="text-lg font-bold text-slate-900">その他管理</h2><p class="text-xs sm:text-sm text-slate-500 mt-0.5">自動復帰タイマー・サンプルデータ初期化・データ件数確認</p></div>
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3"><div class="flex items-center gap-2 font-bold text-slate-900"><i data-lucide="timer" class="w-5 h-5 text-blue-700"></i><span>無操作自動復帰タイマー</span></div><p class="text-xs text-slate-600 leading-relaxed">現在の設定：<strong>${formatTimer(state.inactivityLimitSec)}</strong>（操作がない場合、ホーム画面へ戻ります）</p><button type="button" id="openTimerFromOtherBtn" class="tap-target px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold">タイマー時間を変更</button></div>
-            <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3"><div class="flex items-center gap-2 font-bold text-slate-900"><i data-lucide="rotate-ccw" class="w-5 h-5 text-rose-600"></i><span>データ初期化（サンプル再読込）</span></div><p class="text-xs text-slate-600 leading-relaxed">端末に保存されているスタッフ・課題・薬剤データを初期サンプル状態に戻します。</p><button type="button" id="resetSampleDataBtn" class="tap-target px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold">初期サンプルに戻す</button></div>
+          <div class="bg-white rounded-2xl border-2 border-slate-300 p-5 shadow-xs"><h2 class="text-lg font-bold text-slate-900">その他管理</h2><p class="text-xs sm:text-sm text-slate-500 mt-0.5">データのバックアップ保存・復元・自動復帰タイマー・サンプル初期化</p></div>
+          
+          <div class="bg-white rounded-2xl border-2 border-blue-300 p-5 shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 font-bold text-base text-slate-900"><i data-lucide="hard-drive-download" class="w-5 h-5 text-blue-700"></i><span>データのバックアップと復元</span></div>
+              <span class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">最終保存日: ${esc(state.backupMeta.lastBackupDate || '未保存')}</span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">現在のスタッフ・課題・薬剤データ・マニュアル・タイマー設定を1つのファイル（JSON）として端末に保存したり、保存済みファイルから復元できます。</p>
+            <div class="flex flex-wrap items-center gap-3">
+              <button type="button" id="manualBackupBtn" class="tap-target px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5"><i data-lucide="download" class="w-4 h-4"></i><span>今すぐバックアップ保存</span></button>
+              <button type="button" id="restoreBackupBtn" class="tap-target px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs sm:text-sm font-bold flex items-center gap-1.5"><i data-lucide="upload" class="w-4 h-4"></i><span>バックアップから復元</span></button>
+            </div>
+            <div class="pt-3 border-t border-slate-200 flex items-center justify-between gap-3">
+              <div>
+                <div class="text-sm font-bold text-slate-900">毎日自動バックアップ</div>
+                <div class="text-xs text-slate-500">ONにすると、日付が変わって最初に画面を操作した際に自動でファイルを保存します</div>
+              </div>
+              <button type="button" id="toggleAutoBackupBtn" class="tap-target px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition-colors ${state.backupMeta.autoDaily ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300'}">${state.backupMeta.autoDaily ? '✓ 自動保存 ON' : '自動保存 OFF'}</button>
+            </div>
           </div>
-          <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-xs space-y-3"><h3 class="text-sm font-bold text-slate-900">各種データ件数</h3><div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center"><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">スタッフ</div><div class="text-lg font-bold text-slate-900">${state.data.staff.length}名</div></div><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">課題</div><div class="text-lg font-bold text-slate-900">${state.data.tasks.length}件</div></div><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">配合変化</div><div class="text-lg font-bold text-slate-900">${state.data.compatibility.length}件</div></div><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">簡易懸濁</div><div class="text-lg font-bold text-slate-900">${state.data.suspension.length}件</div></div><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">マニュアル</div><div class="text-lg font-bold text-slate-900">${state.data.manuals.length}件</div></div></div></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-white rounded-2xl border-2 border-slate-300 p-5 shadow-xs space-y-3"><div class="flex items-center gap-2 font-bold text-slate-900"><i data-lucide="timer" class="w-5 h-5 text-blue-700"></i><span>無操作自動復帰タイマー</span></div><p class="text-xs text-slate-600 leading-relaxed">現在の設定：<strong>${formatTimer(state.inactivityLimitSec)}</strong>（操作がない場合、ホーム画面へ戻ります）</p><button type="button" id="openTimerFromOtherBtn" class="tap-target px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold">タイマー時間を変更</button></div>
+            <div class="bg-white rounded-2xl border-2 border-slate-300 p-5 shadow-xs space-y-3"><div class="flex items-center gap-2 font-bold text-slate-900"><i data-lucide="rotate-ccw" class="w-5 h-5 text-rose-600"></i><span>データ初期化（サンプル再読込）</span></div><p class="text-xs text-slate-600 leading-relaxed">端末に保存されているスタッフ・課題・薬剤データを初期サンプル状態に戻します。</p><button type="button" id="resetSampleDataBtn" class="tap-target px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold">初期サンプルに戻す</button></div>
+          </div>
+          <div class="bg-white rounded-2xl border-2 border-slate-300 p-5 shadow-xs space-y-3"><h3 class="text-sm font-bold text-slate-900">各種データ件数</h3><div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center"><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">スタッフ</div><div class="text-lg font-bold text-slate-900">${state.data.staff.length}名</div></div><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">課題</div><div class="text-lg font-bold text-slate-900">${state.data.tasks.length}件</div></div><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">配合変化</div><div class="text-lg font-bold text-slate-900">${state.data.compatibility.length}件</div></div><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">簡易懸濁</div><div class="text-lg font-bold text-slate-900">${state.data.suspension.length}件</div></div><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">マニュアル</div><div class="text-lg font-bold text-slate-900">${state.data.manuals.length}件</div></div></div></div>
         </div>
       `;
+      document.getElementById('manualBackupBtn').addEventListener('click', () => exportFullBackupJSON(false));
+      document.getElementById('restoreBackupBtn').addEventListener('click', () => document.getElementById('jsonInputBackup').click());
+      document.getElementById('toggleAutoBackupBtn').addEventListener('click', () => {
+        state.backupMeta.autoDaily = !state.backupMeta.autoDaily;
+        saveBackupMeta();
+        renderAll();
+        showToast(state.backupMeta.autoDaily ? '毎日自動バックアップをONにしました' : '毎日自動バックアップをOFFにしました', 'info');
+      });
       document.getElementById('openTimerFromOtherBtn').addEventListener('click', openTimerSettingsModal);
       document.getElementById('resetSampleDataBtn').addEventListener('click', () => {
         openModal('データ初期化の確認', '<p class="text-sm text-slate-700">現在のデータをすべて初期サンプルに戻しますか？</p>', `<button type="button" id="cancelResetBtn" class="tap-target px-4 py-2 rounded-xl bg-slate-200 text-slate-800 text-sm font-semibold">キャンセル</button><button type="button" id="confirmResetBtn" class="tap-target px-4 py-2 rounded-xl bg-rose-600 text-white text-sm font-bold">初期化する</button>`);
@@ -991,12 +1123,9 @@
             if (!name) continue;
             const team = iTeam >= 0 ? (row[iTeam] || '') : '';
             const note = iNote >= 0 ? (row[iNote] || '') : '';
-            const existingIdx = state.data.staff.findIndex(s => s.name === name);
-            if (existingIdx >= 0) {
-              state.data.staff[existingIdx] = { ...state.data.staff[existingIdx], team, note };
-            } else {
-              state.data.staff.push({ id: uid('S'), name, team, note });
-            }
+            const existing = state.data.staff.find(s => s.name === name);
+            if (existing) { existing.team = team; existing.note = note; }
+            else { state.data.staff.push({ id: uid('S'), name, team, note }); }
             count++;
           }
           saveStoredData(); renderAll(); showToast(`スタッフ ${count}件 を取り込みました`, 'success');
@@ -1039,6 +1168,45 @@
         });
         e.target.value = '';
       });
+      document.getElementById('jsonInputBackup').addEventListener('change', (e) => {
+        const file = e.target.files[0]; if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            const restoredData = parsed && parsed.data ? parsed.data : parsed;
+            if (!restoredData || !Array.isArray(restoredData.staff) || !Array.isArray(restoredData.tasks)) {
+              showToast('有効なバックアップファイルではありません', 'error');
+              return;
+            }
+            const def = buildDefaultData();
+            state.data = {
+              staff: restoredData.staff,
+              tasks: restoredData.tasks.map(t => ({
+                ...t,
+                completedStaffIds: Array.isArray(t.completedStaffIds) ? t.completedStaffIds : [],
+                excludedStaffIds: Array.isArray(t.excludedStaffIds) ? t.excludedStaffIds : []
+              })),
+              compatibility: Array.isArray(restoredData.compatibility) ? restoredData.compatibility : def.compatibility,
+              suspension: Array.isArray(restoredData.suspension) ? restoredData.suspension : def.suspension,
+              manuals: Array.isArray(restoredData.manuals) ? restoredData.manuals : def.manuals
+            };
+            if (typeof parsed.inactivityLimitSec === 'number') {
+              state.inactivityLimitSec = parsed.inactivityLimitSec;
+              resetInactivityTimer();
+            }
+            state.selectedStaffId = null;
+            state.selectedTaskId = state.data.tasks[0] ? state.data.tasks[0].id : null;
+            saveStoredData();
+            renderAll();
+            showToast('バックアップからデータを復元しました', 'success');
+          } catch (err) {
+            showToast('バックアップファイルの読み込みに失敗しました', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
     }
 
     function renderAll() {
@@ -1064,7 +1232,7 @@
       document.getElementById('timerBadgeBtn').addEventListener('click', openTimerSettingsModal);
       document.getElementById('modalBackdrop').addEventListener('click', (e) => { if (e.target.id === 'modalBackdrop') closeModal(); });
       bindCsvInputs();
-      ['pointerdown', 'touchstart', 'keydown', 'input', 'change', 'scroll'].forEach(evt => window.addEventListener(evt, resetInactivityTimer, { passive: true, capture: true }));
+      ['pointerdown', 'touchstart', 'keydown', 'input', 'change', 'scroll'].forEach(evt => window.addEventListener(evt, () => { resetInactivityTimer(); checkAndRunDailyBackup(); }, { passive: true, capture: true }));
       renderAll(); updateTimerDisplay(); startInactivityLoop();
     });
   </script>
