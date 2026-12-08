@@ -50,9 +50,9 @@
     .animate-toast { animation: fadeSlideUp 0.2s ease-out forwards; }
   </style>
 </head>
-<body class="h-screen w-screen overflow-hidden flex flex-col select-none bg-white">
+<body class="h-[100dvh] w-screen overflow-hidden flex flex-col select-none bg-white">
 
-  <header class="bg-slate-50 border-b-2 border-slate-300 px-4 sm:px-6 py-2.5 flex items-center justify-between gap-3 shrink-0 z-30">
+  <header class="bg-slate-50 border-b-2 border-slate-300 px-4 sm:px-6 py-2 flex items-center justify-between gap-3 shrink-0 z-30">
     <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
       <button type="button" data-nav="home" id="homeLogoBtn" class="tap-target px-3 py-2 rounded-xl bg-white border-2 border-slate-300 hover:bg-slate-100 text-slate-800 text-xs sm:text-sm font-bold flex items-center gap-1.5 shadow-2xs transition-colors">
         <i data-lucide="home" class="w-4 h-4 text-blue-700"></i>
@@ -86,7 +86,7 @@
     <div class="max-w-6xl mx-auto flex items-center gap-2 overflow-x-auto custom-scroll pb-0.5" id="persistentStaffStripList"></div>
   </div>
 
-  <main id="mainWorkspace" class="flex-1 overflow-y-auto custom-scroll p-3 sm:p-5"></main>
+  <main id="mainWorkspace" class="flex-1 min-h-0 overflow-y-auto custom-scroll p-3 sm:p-4"></main>
 
   <div id="modalBackdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
     <div id="modalContent" class="bg-white rounded-2xl shadow-xl border-2 border-slate-300 w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden"></div>
@@ -493,27 +493,27 @@
 
     function renderHomeView(main) {
       const count = state.data.staff.length;
-      let gridClass = 'grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5';
-      let cardClass = 'rounded-2xl border-[3px] px-4 py-6 sm:py-7 gap-1.5';
+      let gridClass = 'grid-cols-2 sm:grid-cols-3 gap-3 sm:gap-4';
+      let cardClass = 'rounded-2xl border-[3px] px-4 py-5 sm:py-6 gap-1';
       let nameClass = 'text-xl sm:text-2xl font-bold tracking-wide';
       let badgeClass = 'text-xs font-bold opacity-85';
 
       if (count > 18) {
-        gridClass = 'grid-cols-3 sm:grid-cols-4 landscape:grid-cols-6 gap-2 sm:gap-3 landscape:gap-2.5';
-        cardClass = 'rounded-xl border-[3px] px-2 py-2.5 sm:py-3 landscape:py-2 gap-0.5';
+        gridClass = 'grid-cols-3 sm:grid-cols-4 landscape:grid-cols-6 gap-2 sm:gap-2.5 landscape:gap-2';
+        cardClass = 'rounded-xl border-[3px] px-2 py-2 sm:py-2.5 landscape:py-1.5 gap-0.5';
         nameClass = 'text-base sm:text-lg landscape:text-base font-bold leading-tight truncate w-full';
         badgeClass = 'text-[10px] font-bold opacity-85 leading-none';
       } else if (count > 9) {
-        gridClass = 'grid-cols-3 sm:grid-cols-3 landscape:grid-cols-5 gap-2.5 sm:gap-4 landscape:gap-3.5';
-        cardClass = 'rounded-xl border-[3px] px-3 py-3.5 sm:py-4.5 landscape:py-3.5 gap-1';
+        gridClass = 'grid-cols-3 sm:grid-cols-3 landscape:grid-cols-5 gap-2.5 sm:gap-3.5 landscape:gap-3';
+        cardClass = 'rounded-xl border-[3px] px-3 py-3 sm:py-4 landscape:py-3 gap-1';
         nameClass = 'text-lg sm:text-xl font-bold leading-tight truncate w-full';
         badgeClass = 'text-[11px] font-bold opacity-85 leading-none';
       }
 
       main.innerHTML = `
-        <div class="max-w-6xl mx-auto flex flex-col justify-between h-full gap-3">
-          <section aria-label="ホーム画面スタッフ" class="flex-1 flex flex-col justify-center">
-            ${count === 0 ? `<div class="py-16 text-center text-slate-500 text-sm border-[3px] border-dashed border-slate-300 rounded-2xl">スタッフが登録されていません。「スタッフ設定」から追加してください。</div>` : `
+        <div class="max-w-6xl mx-auto flex flex-col justify-between min-h-full gap-3">
+          <section aria-label="ホーム画面スタッフ" class="flex-1 flex flex-col justify-start pt-1">
+            ${count === 0 ? `<div class="py-12 text-center text-slate-500 text-sm border-[3px] border-dashed border-slate-300 rounded-2xl">スタッフが登録されていません。「スタッフ設定」から追加してください。</div>` : `
               <div class="grid ${gridClass}">
                 ${state.data.staff.map(s => {
                   const st = getStaffAlertStatus(s.id);
@@ -522,13 +522,13 @@
               </div>
             `}
           </section>
-          <section class="shrink-0 pt-1 pb-1 space-y-2.5">
+          <section class="shrink-0 pt-2 pb-1 space-y-2">
             <div class="border-t-4 border-[#4472c4]"></div>
             <h2 class="text-sm sm:text-base font-bold text-slate-800 px-1">病棟メニュー</h2>
             <div class="grid grid-cols-3 gap-2.5 sm:gap-4">
-              <button type="button" data-menu-nav="med-support" class="menu-btn-blue tap-target rounded-2xl border-[3px] px-2 sm:px-4 py-3.5 sm:py-5 landscape:py-4 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"><i data-lucide="pill" class="w-5 h-5 text-blue-900 shrink-0"></i><span class="text-sm sm:text-lg font-bold">薬剤サポート</span></button>
-              <button type="button" data-menu-nav="ward-manual" class="menu-btn-blue tap-target rounded-2xl border-[3px] px-2 sm:px-4 py-3.5 sm:py-5 landscape:py-4 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"><i data-lucide="book-open" class="w-5 h-5 text-blue-900 shrink-0"></i><span class="text-sm sm:text-lg font-bold">病棟マニュアル</span></button>
-              <button type="button" data-menu-nav="other-mgmt" class="menu-btn-blue tap-target rounded-2xl border-[3px] px-2 sm:px-4 py-3.5 sm:py-5 landscape:py-4 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"><i data-lucide="settings-2" class="w-5 h-5 text-blue-900 shrink-0"></i><span class="text-sm sm:text-lg font-bold">その他管理</span></button>
+              <button type="button" data-menu-nav="med-support" class="menu-btn-blue tap-target rounded-2xl border-[3px] px-2 sm:px-4 py-3 sm:py-4 landscape:py-3.5 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"><i data-lucide="pill" class="w-5 h-5 text-blue-900 shrink-0"></i><span class="text-sm sm:text-lg font-bold">薬剤サポート</span></button>
+              <button type="button" data-menu-nav="ward-manual" class="menu-btn-blue tap-target rounded-2xl border-[3px] px-2 sm:px-4 py-3 sm:py-4 landscape:py-3.5 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"><i data-lucide="book-open" class="w-5 h-5 text-blue-900 shrink-0"></i><span class="text-sm sm:text-lg font-bold">病棟マニュアル</span></button>
+              <button type="button" data-menu-nav="other-mgmt" class="menu-btn-blue tap-target rounded-2xl border-[3px] px-2 sm:px-4 py-3 sm:py-4 landscape:py-3.5 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2"><i data-lucide="settings-2" class="w-5 h-5 text-blue-900 shrink-0"></i><span class="text-sm sm:text-lg font-bold">その他管理</span></button>
             </div>
           </section>
         </div>
