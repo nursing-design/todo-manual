@@ -68,6 +68,11 @@
       outline-offset: 2px;
       transform: scale(1.03);
     }
+    /* 焼き付き防止用ピクセルシフトの滑らかな移動 */
+    #mainWorkspace {
+      transition: transform 1.2s ease-in-out;
+      will-change: transform;
+    }
   </style>
 </head>
 <body class="h-[100dvh] w-screen overflow-hidden flex flex-col select-none bg-white">
@@ -134,6 +139,7 @@
   <script>
     const STORAGE_KEY = 'ipad_ward_support_app_v4';
     const BACKUP_META_KEY = 'ipad_ward_support_backup_meta_v1';
+    const PIXEL_SHIFT_KEY = 'ipad_ward_support_pixel_shift_v1';
     const MEDIA_OPTIONS = ['Eラーニング', 'SafetyPlus', 'ナーシングスキル', 'GoogleForm', 'その他'];
 
     function addDaysStr(days) {
@@ -252,11 +258,48 @@
       inactivityLimitSec: 300,
       inactivityRemainingSec: 300,
       backupMeta: loadBackupMeta(),
+      pixelShiftEnabled: loadPixelShiftEnabled(),
+      pixelShiftStep: 0,
       data: loadStoredData()
     };
 
-    if (state.data.tasks.length > 0 && !state.selectedTaskId) {
-      state.selectedTaskId = state.data.tasks[0].id;
+    function loadPixelShiftEnabled() {
+      try {
+        const raw = localStorage.getItem(PIXEL_SHIFT_KEY);
+        if (raw !== null) return raw === 'true';
+      } catch (e) {}
+      return true; // デフォルトON
+    }
+
+    function savePixelShiftEnabled() {
+      try { localStorage.setItem(PIXEL_SHIFT_KEY, String(state.pixelShiftEnabled)); } catch (e) {}
+    }
+
+    // 1分ごとに上下左右に1〜2pxずつ微細にずらす（焼き付き防止）
+    const PIXEL_SHIFT_OFFSETS = [
+      [0, 0], [1, 0], [2, 1], [1, 2], [0, 2], [-1, 1], [-2, 0], [-1, -1], [0, -2], [1, -1]
+    ];
+    let pixelShiftInterval = null;
+
+    function applyPixelShift() {
+      const el = document.getElementById('mainWorkspace');
+      if (!el) return;
+      if (!state.pixelShiftEnabled) {
+        el.style.transform = 'translate3d(0px, 0px, 0px)';
+        return;
+      }
+      const [dx, dy] = PIXEL_SHIFT_OFFSETS[state.pixelShiftStep % PIXEL_SHIFT_OFFSETS.length];
+      el.style.transform = `translate3d(${dx}px, ${dy}px, 0px)`;
+    }
+
+    function startPixelShiftLoop() {
+      if (pixelShiftInterval) clearInterval(pixelShiftInterval);
+      applyPixelShift();
+      pixelShiftInterval = setInterval(() => {
+        if (!state.pixelShiftEnabled) return;
+        state.pixelShiftStep = (state.pixelShiftStep + 1) % PIXEL_SHIFT_OFFSETS.length;
+        applyPixelShift();
+      }, 60000); // 1分ごと
     }
 
     function loadBackupMeta() {
@@ -1225,6 +1268,44 @@
       });
     }
 
+    function getAllCompatDrugs() {
+      const set = new Set();
+      state.data.compatibility.forEach(c => {
+        if (c.drugA) set.add(c.drugA);
+        if (c.drugB) set.add(c.drugB);
+      });
+      return Array.from(set).sort((a, b) => a.localeCompare(b, 'ja'));
+    }
+
+    function findCompatPair(d1, d2) {
+      return state.data.compatibility.find(c => (c.drugA === d1 && c.drugB === d2) || (c.drugA === d2 && c.drugB === d1));
+    }
+
+    function buildCompatDrugListHtml() {
+      const allDrugs = getAllCompatDrugs();
+      const qCompat = state.compatSearchQuery.trim().toLowerCase();
+      const filteredDrugs = allDrugs.filter(d => !qCompat || d.toLowerCase().includes(qCompat));
+      if (filteredDrugs.length === 0) {
+        return `<div class="w-full py-4 text-center text-xs text-slate-500">該当する薬剤が見つかりません</div>`;
+      }
+      return filteredDrugs.map(d => {
+        const active = state.compatSelectedDrugs.includes(d);
+        return `<button type="button" data-toggle-drug="${esc(d)}" class="tap-target px-3 py-2 rounded-xl border-2 text-xs sm:text-sm font-medium transition-all ${active ? 'bg-blue-50 border-blue-600 text-blue-900 font-bold' : 'bg-white border-slate-300 text-slate-700 hover:bg-slate-50'}">${active ? '✓ ' : '+ '}${esc(d)}</button>`;
+      }).join('');
+    }
+
+    function bindCompatDrugToggleEvents(container) {
+      container.querySelectorAll('[data-toggle-drug]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const d = btn.dataset.toggleDrug;
+          state.compatSelectedDrugs = state.compatSelectedDrugs.includes(d)
+            ? state.compatSelectedDrugs.filter(x => x !== d)
+            : [...state.compatSelectedDrugs, d];
+          renderAll();
+        });
+      });
+    }
+
     function buildSuspListHtml() {
       const qSusp = state.suspSearchQuery.trim().toLowerCase();
       const filteredSusp = state.data.suspension.filter(item => {
@@ -1473,8 +1554,9 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div class="bg-white rounded-2xl border-2 border-slate-300 p-5 shadow-xs space-y-3"><div class="flex items-center gap-2 font-bold text-slate-900"><i data-lucide="timer" class="w-5 h-5 text-blue-700"></i><span>無操作自動復帰タイマー</span></div><p class="text-xs text-slate-600 leading-relaxed">現在の設定：<strong>${formatTimer(state.inactivityLimitSec)}</strong>（操作がない場合、ホーム画面へ戻ります）</p><button type="button" id="openTimerFromOtherBtn" class="tap-target px-4 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-xs sm:text-sm font-bold">タイマー時間を変更</button></div>
-            <div class="bg-white rounded-2xl border-2 border-slate-300 p-5 shadow-xs space-y-3"><div class="flex items-center gap-2 font-bold text-slate-900"><i data-lucide="rotate-ccw" class="w-5 h-5 text-rose-600"></i><span>データ初期化（サンプル再読込）</span></div><p class="text-xs text-slate-600 leading-relaxed">端末に保存されているスタッフ・課題・薬剤データを初期サンプル状態に戻します。</p><button type="button" id="resetSampleDataBtn" class="tap-target px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold">初期サンプルに戻す</button></div>
+            <div class="bg-white rounded-2xl border-2 border-slate-300 p-5 shadow-xs space-y-3"><div class="flex items-center gap-2 font-bold text-slate-900"><i data-lucide="monitor-check" class="w-5 h-5 text-emerald-600"></i><span>焼き付き防止（自動ピクセルシフト）</span></div><p class="text-xs text-slate-600 leading-relaxed">画面を常時表示したまま、1分ごとに表示位置を1〜2pxだけ微細にずらして残像・焼き付きを防ぎます。</p><button type="button" id="togglePixelShiftBtn" class="tap-target px-4 py-2 rounded-xl text-xs sm:text-sm font-bold border-2 transition-colors ${state.pixelShiftEnabled ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-600 border-slate-300'}">${state.pixelShiftEnabled ? '✓ ピクセルシフト ON' : 'ピクセルシフト OFF'}</button></div>
           </div>
+          <div class="bg-white rounded-2xl border-2 border-slate-300 p-5 shadow-xs space-y-3"><div class="flex items-center gap-2 font-bold text-slate-900"><i data-lucide="rotate-ccw" class="w-5 h-5 text-rose-600"></i><span>データ初期化（サンプル再読込）</span></div><p class="text-xs text-slate-600 leading-relaxed">端末に保存されているスタッフ・課題・薬剤データを初期サンプル状態に戻します。</p><button type="button" id="resetSampleDataBtn" class="tap-target px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold">初期サンプルに戻す</button></div>
           <div class="bg-white rounded-2xl border-2 border-slate-300 p-5 shadow-xs space-y-3"><h3 class="text-sm font-bold text-slate-900">各種データ件数</h3><div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center"><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">スタッフ</div><div class="text-lg font-bold text-slate-900">${state.data.staff.length}名</div></div><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">課題</div><div class="text-lg font-bold text-slate-900">${state.data.tasks.length}件</div></div><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">配合変化</div><div class="text-lg font-bold text-slate-900">${state.data.compatibility.length}件</div></div><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">簡易懸濁</div><div class="text-lg font-bold text-slate-900">${state.data.suspension.length}件</div></div><div class="p-3 rounded-xl bg-slate-50 border border-slate-200"><div class="text-xs text-slate-500">マニュアル</div><div class="text-lg font-bold text-slate-900">${state.data.manuals.length}件</div></div></div></div>
         </div>
       `;
@@ -1485,6 +1567,13 @@
         saveBackupMeta();
         renderAll();
         showToast(state.backupMeta.autoDaily ? '毎日自動バックアップをONにしました' : '毎日自動バックアップをOFFにしました', 'info');
+      });
+      document.getElementById('togglePixelShiftBtn').addEventListener('click', () => {
+        state.pixelShiftEnabled = !state.pixelShiftEnabled;
+        savePixelShiftEnabled();
+        applyPixelShift();
+        renderAll();
+        showToast(state.pixelShiftEnabled ? '焼き付き防止（ピクセルシフト）をONにしました' : '焼き付き防止（ピクセルシフト）をOFFにしました', 'info');
       });
       document.getElementById('openTimerFromOtherBtn').addEventListener('click', openTimerSettingsModal);
       document.getElementById('resetSampleDataBtn').addEventListener('click', () => {
@@ -1644,7 +1733,7 @@
       document.getElementById('modalBackdrop').addEventListener('click', (e) => { if (e.target.id === 'modalBackdrop') closeModal(); });
       bindCsvInputs();
       ['pointerdown', 'touchstart', 'keydown', 'input', 'change', 'scroll'].forEach(evt => window.addEventListener(evt, () => { resetInactivityTimer(); checkAndRunDailyBackup(); }, { passive: true, capture: true }));
-      renderAll(); updateTimerDisplay(); startInactivityLoop();
+      renderAll(); updateTimerDisplay(); startInactivityLoop(); startPixelShiftLoop();
     });
   </script>
 </body>
