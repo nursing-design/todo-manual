@@ -197,6 +197,7 @@
   <input type="file" id="staffCsvInput" accept=".csv,text/csv" class="hidden" />
   <input type="file" id="taskCsvInput" accept=".csv,text/csv" class="hidden" />
   <input type="file" id="compatCsvInput" accept=".csv,text/csv" class="hidden" />
+  <input type="file" id="suspensionCsvInput" accept=".csv,text/csv" class="hidden" />
   <input type="file" id="backupJsonInput" accept=".json,application/json" class="hidden" />
 
   <script>
@@ -208,6 +209,7 @@
     const BACKUP_META_KEY = 'ipad_ward_support_backup_meta_v1';
     const PIXEL_SHIFT_KEY = 'ipad_ward_support_pixel_shift_v1';
     const ALERT_DAYS_KEY = 'ipad_ward_support_alert_days_v1';
+    const STAFF_COLS_KEY = 'ipad_ward_support_staff_cols_v1';
     const MEDIA_OPTIONS = ['Eラーニング', 'SafetyPlus', 'ナーシングスキル', 'GoogleForm', 'その他'];
 
     function offsetDateStr(daysOffset) {
@@ -350,12 +352,70 @@
         }
       ];
 
+      const suspensionDrugs = [
+        {
+          id: 'sp_1',
+          name: 'アムロジピンOD錠 5mg',
+          suspensionStatus: 'ok',
+          suspensionNote: '55℃（常温可）で約1〜2分で速やかに崩壊・懸濁。8Fr通過可。',
+          crushStatus: 'ok',
+          crushNote: '粉砕可（吸湿・光に注意し遮光・防湿保存）',
+          memo: 'そのまま経管投与可能'
+        },
+        {
+          id: 'sp_2',
+          name: 'マグミット錠（酸化マグネシウム）330mg',
+          suspensionStatus: 'ok',
+          suspensionNote: '55℃の温湯で5〜10分静置し十分に撹拌。8Fr通過可。',
+          crushStatus: 'ok',
+          crushNote: '粉砕可（沈殿しやすいため投与直前に再撹拌すること）',
+          memo: '配合・吸収低下（他剤との間隔）に注意'
+        },
+        {
+          id: 'sp_3',
+          name: 'ランソプラゾールOD錠 15mg',
+          suspensionStatus: 'caution',
+          suspensionNote: '常温〜55℃で崩壊後、速やかに投与し十分な水でフラッシュ（8Fr詰まり注意）。',
+          crushStatus: 'ng',
+          crushNote: '腸溶性細粒を含むため粉砕不可',
+          memo: '細粒を潰さないよう注意'
+        },
+        {
+          id: 'sp_4',
+          name: 'カロナール錠 200mg / 500mg',
+          suspensionStatus: 'caution',
+          suspensionNote: 'そのままでは崩壊に時間がかかるため、錠剤を軽く破壊してから55℃温湯で懸濁（8Fr通過可）。',
+          crushStatus: 'ok',
+          crushNote: '粉砕可（苦味あり）',
+          memo: '小児・嚥下困難時はシロップや細粒も検討'
+        },
+        {
+          id: 'sp_5',
+          name: 'バイアスピリン腸溶錠 100mg',
+          suspensionStatus: 'ng',
+          suspensionNote: '腸溶錠のため簡易懸濁不可（胃粘膜障害・効力低下）。',
+          crushStatus: 'ng',
+          crushNote: '腸溶錠のため粉砕・脱カプセル不可',
+          memo: '代替薬（バファリン配合錠A81等）を医師・薬剤師へ相談'
+        },
+        {
+          id: 'sp_6',
+          name: 'アダラートCR錠 20mg',
+          suspensionStatus: 'ng',
+          suspensionNote: '徐放性製剤のため簡易懸濁不可（急激な血圧低下のリスク）。',
+          crushStatus: 'ng',
+          crushNote: '徐放性製剤のため粉砕不可',
+          memo: '代替薬を検討すること'
+        }
+      ];
+
       return {
         staff,
         tasks: [task1, task2, task3],
         notices,
         compatDrugs,
         compatRules,
+        suspensionDrugs,
         manuals
       };
     }
@@ -375,6 +435,7 @@
             notices: Array.isArray(parsed.notices) ? parsed.notices : def.notices,
             compatDrugs: Array.isArray(parsed.compatDrugs) ? parsed.compatDrugs : def.compatDrugs,
             compatRules: Array.isArray(parsed.compatRules) ? parsed.compatRules : def.compatRules,
+            suspensionDrugs: Array.isArray(parsed.suspensionDrugs) ? parsed.suspensionDrugs : def.suspensionDrugs,
             manuals: Array.isArray(parsed.manuals) ? parsed.manuals : def.manuals
           };
         }
@@ -464,12 +525,31 @@
       } catch (e) {}
     }
 
+    const VALID_STAFF_COLS = ['auto', '2', '3', '4', '5', '6'];
+
+    function loadStaffGridCols() {
+      try {
+        const v = localStorage.getItem(STAFF_COLS_KEY);
+        if (v && VALID_STAFF_COLS.includes(v)) return v;
+      } catch (e) {}
+      return 'auto';
+    }
+
+    function saveStaffGridCols() {
+      try {
+        localStorage.setItem(STAFF_COLS_KEY, state.staffGridCols);
+      } catch (e) {}
+    }
+
     const state = {
       view: 'home', // home | staff-detail | tasks | task-detail | notices | staff | med-support | ward-manual | other-mgmt
       selectedStaffId: null,
       selectedTaskId: null,
+      medTab: 'suspension', // suspension | compat（簡易懸濁を先に表示）
       selectedCompatDrugs: [],
       compatSearchQuery: '',
+      suspensionSearchQuery: '',
+      suspensionStatusFilter: 'all', // all | ok | caution | ng
       manualSearchQuery: '',
       inactivityLimitSec: loadTimerLimitSec(),
       inactivityRemainSec: loadTimerLimitSec(),
@@ -477,6 +557,7 @@
       pixelShiftEnabled: loadPixelShiftEnabled(),
       pixelShiftStep: 0,
       alertDays: loadAlertDays(),
+      staffGridCols: loadStaffGridCols(),
       data: loadStoredData()
     };
 
@@ -630,6 +711,7 @@
         exportedAt: new Date().toISOString(),
         inactivityLimitSec: state.inactivityLimitSec,
         alertDays: state.alertDays,
+        staffGridCols: state.staffGridCols,
         data: state.data
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -892,171 +974,428 @@
       `;
     }
 
+    function buildSuspensionListHtml() {
+      const q = (state.suspensionSearchQuery || '').trim().toLowerCase();
+      const filter = state.suspensionStatusFilter || 'all';
+      const list = (state.data.suspensionDrugs || []).filter(item => {
+        const sStatus = item.suspensionStatus || item.status || 'caution';
+        const matchFilter = filter === 'all' || sStatus === filter;
+        const matchQuery = !q ||
+          (item.name || '').toLowerCase().includes(q) ||
+          (item.suspensionNote || item.note || '').toLowerCase().includes(q) ||
+          (item.crushNote || '').toLowerCase().includes(q) ||
+          (item.memo || '').toLowerCase().includes(q);
+        return matchFilter && matchQuery;
+      });
+
+      if (list.length === 0) {
+        return `<div class="p-8 text-center text-slate-500 bg-white rounded-2xl border-2 border-slate-200 text-sm sm:text-base font-medium">一致する簡易懸濁データがありません。</div>`;
+      }
+
+      const suspBadgeMap = {
+        ok: { badge: 'bg-emerald-600 text-white', label: '可（OK）' },
+        caution: { badge: 'bg-amber-600 text-white', label: '条件付・要注意' },
+        ng: { badge: 'bg-rose-600 text-white', label: '不可（NG）' }
+      };
+      const crushBadgeMap = {
+        ok: { badge: 'bg-emerald-600 text-white', label: '可（OK）' },
+        caution: { badge: 'bg-amber-600 text-white', label: '条件付・要注意' },
+        ng: { badge: 'bg-rose-600 text-white', label: '不可（NG）' }
+      };
+
+      const cardBorderMap = {
+        ok: 'border-emerald-300 bg-emerald-50/30',
+        caution: 'border-amber-300 bg-amber-50/40',
+        ng: 'border-rose-300 bg-rose-50/40'
+      };
+
+      return list.map(item => {
+        const sStatus = item.suspensionStatus || item.status || 'caution';
+        const cStatus = item.crushStatus || 'caution';
+        const sNote = item.suspensionNote !== undefined ? item.suspensionNote : (item.note || '');
+        const cNote = item.crushNote || '';
+        const memo = item.memo || '';
+        const sBadge = suspBadgeMap[sStatus] || suspBadgeMap.caution;
+        const cBadge = crushBadgeMap[cStatus] || crushBadgeMap.caution;
+        const borderClass = cardBorderMap[sStatus] || cardBorderMap.caution;
+
+        return `
+          <div class="rounded-2xl border-2 ${borderClass} p-4 shadow-xs space-y-3">
+            <div class="flex items-start justify-between gap-2 flex-wrap">
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 break-words">${esc(item.name)}</h3>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-edit-suspension="${esc(item.id)}" class="tap-target px-3 py-1 rounded-lg bg-white border border-blue-200 text-blue-700 hover:bg-blue-50 text-xs font-bold">編集</button>
+                <button type="button" data-del-suspension="${esc(item.id)}" class="tap-target px-3 py-1 rounded-lg bg-white border border-rose-200 text-rose-600 hover:bg-rose-50 text-xs font-bold">削除</button>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+              <div class="rounded-xl bg-white/90 border border-slate-200 p-3 space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold text-slate-600">簡易懸濁の可否</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-bold ${sBadge.badge}">${sBadge.label}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line">${esc(sNote || '備考なし')}</p>
+              </div>
+              <div class="rounded-xl bg-white/90 border border-slate-200 p-3 space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                  <span class="text-xs font-bold text-slate-600">粉砕脱カプセルの可否</span>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-bold ${cBadge.badge}">${cBadge.label}</span>
+                </div>
+                <p class="text-xs sm:text-sm text-slate-800 leading-relaxed whitespace-pre-line">${esc(cNote || '条件・備考なし')}</p>
+              </div>
+            </div>
+
+            ${memo ? `
+              <div class="rounded-xl bg-slate-100/90 border border-slate-200 px-3 py-2 text-xs sm:text-sm text-slate-800">
+                <span class="font-bold text-slate-700">メモ：</span><span class="whitespace-pre-line">${esc(memo)}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function bindSuspensionCardEvents() {
+      document.querySelectorAll('[data-edit-suspension]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = (state.data.suspensionDrugs || []).find(x => x.id === btn.dataset.editSuspension);
+          if (item) openSuspensionModal(item);
+        });
+      });
+      document.querySelectorAll('[data-del-suspension]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const item = (state.data.suspensionDrugs || []).find(x => x.id === btn.dataset.delSuspension);
+          if (!item) return;
+          openConfirmModal('簡易懸濁データの削除', `「${item.name}」を削除してもよろしいですか？`, '削除する', () => {
+            state.data.suspensionDrugs = (state.data.suspensionDrugs || []).filter(x => x.id !== item.id);
+            saveStoredData();
+            updateSuspensionListArea();
+            showToast('簡易懸濁データを削除しました', 'info');
+          });
+        });
+      });
+    }
+
+    function updateSuspensionListArea() {
+      const listEl = document.getElementById('suspensionListArea');
+      if (listEl) {
+        listEl.innerHTML = buildSuspensionListHtml();
+        bindSuspensionCardEvents();
+      }
+      const countEl = document.getElementById('suspensionCountLabel');
+      if (countEl) {
+        countEl.textContent = String((state.data.suspensionDrugs || []).length);
+      }
+    }
+
+    function openSuspensionModal(item) {
+      const isEdit = Boolean(item);
+      const curSuspStatus = item ? (item.suspensionStatus || item.status || 'caution') : 'ok';
+      const curSuspNote = item ? (item.suspensionNote !== undefined ? item.suspensionNote : (item.note || '')) : '';
+      const curCrushStatus = item ? (item.crushStatus || 'caution') : 'ok';
+      const curCrushNote = item ? (item.crushNote || '') : '';
+      const curMemo = item ? (item.memo || '') : '';
+
+      openModal({
+        title: isEdit ? '簡易懸濁・粉砕データを編集' : '簡易懸濁・粉砕データを追加',
+        bodyHtml: `
+          <div class="space-y-3">
+            <div>
+              <label for="suspNameInput" class="block text-xs font-bold text-slate-700 mb-1">商品名 *</label>
+              <input id="suspNameInput" type="text" value="${esc(item ? item.name : '')}" placeholder="例：アムロジピンOD錠 5mg" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base" />
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label for="suspStatusSelect" class="block text-xs font-bold text-slate-700 mb-1">簡易懸濁の可否</label>
+                <select id="suspStatusSelect" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base">
+                  <option value="ok" ${curSuspStatus === 'ok' ? 'selected' : ''}>可（OK）</option>
+                  <option value="caution" ${curSuspStatus === 'caution' ? 'selected' : ''}>条件付・要注意</option>
+                  <option value="ng" ${curSuspStatus === 'ng' ? 'selected' : ''}>不可（NG）</option>
+                </select>
+              </div>
+              <div>
+                <label for="crushStatusSelect" class="block text-xs font-bold text-slate-700 mb-1">粉砕脱カプセルの可否</label>
+                <select id="crushStatusSelect" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base">
+                  <option value="ok" ${curCrushStatus === 'ok' ? 'selected' : ''}>可（OK）</option>
+                  <option value="caution" ${curCrushStatus === 'caution' ? 'selected' : ''}>条件付・要注意</option>
+                  <option value="ng" ${curCrushStatus === 'ng' ? 'selected' : ''}>不可（NG）</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="suspNoteInput" class="block text-xs font-bold text-slate-700 mb-1">簡易懸濁の備考</label>
+              <textarea id="suspNoteInput" rows="2" placeholder="例：55℃温湯で5分静置、8Fr通過可" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base">${esc(curSuspNote)}</textarea>
+            </div>
+            <div>
+              <label for="crushNoteInput" class="block text-xs font-bold text-slate-700 mb-1">条件や備考（粉砕・脱カプセル）</label>
+              <textarea id="crushNoteInput" rows="2" placeholder="例：腸溶性細粒を含むため粉砕不可" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base">${esc(curCrushNote)}</textarea>
+            </div>
+            <div>
+              <label for="suspMemoInput" class="block text-xs font-bold text-slate-700 mb-1">メモ</label>
+              <textarea id="suspMemoInput" rows="2" placeholder="代替薬やその他注意点など" class="w-full px-3 py-2 rounded-xl border-2 border-slate-300 text-base">${esc(curMemo)}</textarea>
+            </div>
+          </div>
+        `,
+        footerHtml: `
+          <button type="button" id="suspCancelBtn" class="tap-target px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-sm font-bold text-slate-700">キャンセル</button>
+          <button type="button" id="suspSaveBtn" class="tap-target px-5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-sm font-bold">保存</button>
+        `,
+        onMount: () => {
+          document.getElementById('suspCancelBtn').addEventListener('click', closeModal);
+          document.getElementById('suspSaveBtn').addEventListener('click', () => {
+            const name = document.getElementById('suspNameInput').value.trim();
+            const suspensionStatus = document.getElementById('suspStatusSelect').value;
+            const suspensionNote = document.getElementById('suspNoteInput').value.trim();
+            const crushStatus = document.getElementById('crushStatusSelect').value;
+            const crushNote = document.getElementById('crushNoteInput').value.trim();
+            const memo = document.getElementById('suspMemoInput').value.trim();
+            if (!name) {
+              showToast('商品名を入力してください', 'warning');
+              return;
+            }
+            state.data.suspensionDrugs = state.data.suspensionDrugs || [];
+            if (isEdit) {
+              item.name = name;
+              item.suspensionStatus = suspensionStatus;
+              item.suspensionNote = suspensionNote;
+              item.crushStatus = crushStatus;
+              item.crushNote = crushNote;
+              item.memo = memo;
+            } else {
+              state.data.suspensionDrugs.unshift({
+                id: uid('sp'),
+                name,
+                suspensionStatus,
+                suspensionNote,
+                crushStatus,
+                crushNote,
+                memo
+              });
+            }
+            saveStoredData();
+            closeModal();
+            updateSuspensionListArea();
+            showToast(isEdit ? 'データを更新しました' : 'データを追加しました', 'success');
+          });
+        }
+      });
+    }
+
     // =========================================================
-    // 7. 各ビューの描画
+    // 7. 各画面の描画関数
     // =========================================================
+
+    // ホーム画面（病棟からのお知らせ・スタッフ一覧・病棟メニュー）
     function renderHomeView(container) {
       const activeNotices = getActiveNotices();
-      const shouldMarquee = activeNotices.length >= 2;
-      const noticeItemsHtml = activeNotices.length === 0
-        ? `<div class="py-6 text-center text-slate-500 text-base sm:text-lg font-medium">現在掲載中の病棟からのお知らせはありません</div>`
-        : activeNotices.map(n => `
-            <div class="py-2 px-1 border-b border-amber-200/80 last:border-b-0 flex items-start justify-between gap-3">
-              <div class="flex items-start gap-2 min-w-0 flex-1">
-                <span class="mt-2 w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0"></span>
-                <p class="text-base sm:text-xl font-bold text-slate-900 leading-snug whitespace-pre-line break-words">${esc(n.content)}</p>
-              </div>
-              ${n.expiresAt ? `<span class="shrink-0 text-xs sm:text-sm font-semibold text-amber-800/80 whitespace-nowrap pt-1">〜${esc(n.expiresAt)}</span>` : ''}
+      let noticeInnerHtml = '';
+      if (activeNotices.length === 0) {
+        noticeInnerHtml = `
+          <div class="h-full flex items-center justify-center text-sm sm:text-base text-amber-800/80 font-bold px-3">
+            現在、掲載中のお知らせはありません。
+          </div>
+        `;
+      } else {
+        const itemsHtml = activeNotices.map(n => `
+          <div class="py-2 px-3 border-b border-amber-200/80 flex items-start justify-between gap-3">
+            <div class="flex items-start gap-2 min-w-0 flex-1">
+              <span class="text-amber-600 font-extrabold text-lg leading-snug shrink-0">●</span>
+              <p class="text-base sm:text-xl font-extrabold text-slate-900 leading-snug whitespace-pre-line break-words">${esc(n.content)}</p>
             </div>
-          `).join('');
+            ${n.expiresAt ? `<span class="text-xs sm:text-sm font-bold text-amber-800/80 shrink-0 pt-0.5">〜${esc(n.expiresAt)}</span>` : ''}
+          </div>
+        `).join('');
 
-      const marqueeDuration = Math.max(12, activeNotices.length * 6);
+        // 複数件または長文時に自動縦ループスクロール
+        const durationSec = Math.max(12, activeNotices.length * 7);
+        noticeInnerHtml = `
+          <div class="notice-scroll-track" style="--marquee-duration: ${durationSec}s;">
+            <div>${itemsHtml}</div>
+            <div aria-hidden="true">${itemsHtml}</div>
+          </div>
+        `;
+      }
+
+      const gridColsClass = getStaffGridColsClass();
 
       const staffCardsHtml = state.data.staff.map(s => {
         const st = getStaffAlertStatus(s.id);
         return `
-          <div
-            data-staff-card="${esc(s.id)}"
+          <button
+            type="button"
             draggable="true"
-            class="staff-card ${st.cardClass} tap-target rounded-2xl border-[3px] px-2.5 py-2 sm:py-2.5 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col items-center justify-center min-h-[68px] sm:min-h-[78px] cursor-pointer"
+            data-staff-card="${esc(s.id)}"
+            class="home-staff-card tap-target w-full rounded-2xl border-[3px] ${st.cardClass} px-2 py-2.5 sm:py-3 shadow-xs transition-all flex flex-col items-center justify-center text-center min-h-[64px] sm:min-h-[72px]"
           >
-            <div class="text-xl sm:text-2xl landscape:text-xl font-extrabold leading-tight truncate max-w-full">${esc(s.name)}</div>
-            ${st.label ? `<div class="text-xs sm:text-sm font-bold mt-0.5 leading-tight opacity-90">${esc(st.label)}</div>` : ''}
-          </div>
+            <span class="text-xl sm:text-2xl landscape:text-xl font-extrabold leading-tight truncate max-w-full">${esc(s.name)}</span>
+            ${st.label ? `<span class="text-xs sm:text-sm font-bold mt-0.5 opacity-90 truncate max-w-full">${esc(st.label)}</span>` : ''}
+          </button>
         `;
       }).join('');
 
       container.innerHTML = `
-        <div class="space-y-3">
+        <div class="flex flex-col gap-3">
           <!-- 病棟からのお知らせ（約5行分・自動ループスクロール・タップで全件表示） -->
-          <section class="rounded-2xl border-[3px] border-amber-400 bg-amber-50/70 px-3.5 sm:px-5 py-2.5 shadow-xs">
-            <div class="flex items-center justify-between mb-1.5">
-              <div class="flex items-center gap-2 text-amber-900 font-extrabold text-sm sm:text-base">
-                <i data-lucide="megaphone" class="w-4 h-4 sm:w-5 sm:h-5 text-amber-600"></i>
-                <span>病棟からのお知らせ</span>
+          <section id="homeNoticeBox" class="notice-scroll-container cursor-pointer bg-amber-50/90 rounded-2xl border-[3px] border-amber-400 shadow-xs overflow-hidden">
+            <div class="flex items-center justify-between px-3.5 py-1.5 bg-amber-100/90 border-b border-amber-300">
+              <div class="flex items-center gap-1.5 text-amber-900 font-extrabold text-xs sm:text-sm">
+                <i data-lucide="megaphone" class="w-4 h-4"></i>
+                <span>病棟からのお知らせ（${activeNotices.length}件）</span>
               </div>
-              <button type="button" id="openNoticesModalBtn" class="text-xs sm:text-sm font-bold text-amber-800 hover:underline">一覧を見る</button>
+              <span class="text-[11px] sm:text-xs font-bold text-amber-800">タップで一覧表示</span>
             </div>
-            <div id="noticeScrollContainer" class="notice-scroll-container relative h-[10.5rem] sm:h-[12rem] overflow-hidden rounded-xl bg-white/90 border border-amber-200 px-3 sm:px-4 cursor-pointer">
-              ${shouldMarquee
-                ? `<div class="notice-scroll-track" style="--marquee-duration: ${marqueeDuration}s;">
-                     <div>${noticeItemsHtml}</div>
-                     <div aria-hidden="true">${noticeItemsHtml}</div>
-                   </div>`
-                : `<div class="py-1">${noticeItemsHtml}</div>`
-              }
+            <div class="h-[10.5rem] sm:h-[12rem] overflow-hidden relative bg-white/95">
+              ${noticeInnerHtml}
             </div>
           </section>
 
           <!-- スタッフ一覧グリッド -->
           <section class="space-y-1.5">
-            <div id="staffGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-2.5 sm:gap-3">
+            <div id="homeStaffGrid" class="grid ${gridColsClass} gap-2 sm:gap-2.5">
               ${staffCardsHtml}
             </div>
-            <div class="text-right text-[11px] sm:text-xs text-slate-400 font-medium pr-1">
-              ※長押しまたはドラッグでスタッフの並び順を入れ替えできます
-            </div>
+            <div class="text-right text-[11px] sm:text-xs text-slate-400 font-medium">※長押しまたはドラッグでスタッフ2名の位置を入れ替えできます</div>
           </section>
 
-          <!-- 病棟メニュー（グリーン系・スタッフ一覧のすぐ下に配置） -->
-          <section class="pt-0.5 space-y-2.5">
-            <div class="border-t-4 border-[#1e7e34]"></div>
-            <h2 class="text-base sm:text-lg font-extrabold text-slate-800 px-1">病棟メニュー</h2>
-            <div class="grid grid-cols-3 gap-3 sm:gap-4">
-              <button type="button" data-menu-nav="med-support" class="menu-btn-green tap-target rounded-2xl border-[3px] px-3 sm:px-5 py-3.5 sm:py-4.5 landscape:py-3.5 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5">
-                <i data-lucide="pill" class="w-6 h-6 text-emerald-800 shrink-0"></i>
-                <span class="text-base sm:text-xl font-extrabold">薬剤サポート</span>
+          <!-- 病棟メニュー（スタッフ一覧の直下に配置・グリーン系配色） -->
+          <section class="pt-1 space-y-2">
+            <div class="h-[3px] w-full bg-[#1e7e34] rounded-full"></div>
+            <h2 class="text-sm sm:text-base font-extrabold text-slate-900">病棟メニュー</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3">
+              <button type="button" id="menuMedSupportBtn" class="tap-target menu-btn-green rounded-2xl border-[3px] px-4 py-3.5 sm:py-4 shadow-xs transition-colors flex items-center justify-center gap-2.5 text-base sm:text-lg font-extrabold">
+                <i data-lucide="pill" class="w-5 h-5 sm:w-6 sm:h-6 text-[#1e7e34]"></i>
+                <span>薬剤サポート</span>
               </button>
-              <button type="button" data-menu-nav="ward-manual" class="menu-btn-green tap-target rounded-2xl border-[3px] px-3 sm:px-5 py-3.5 sm:py-4.5 landscape:py-3.5 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5">
-                <i data-lucide="book-open" class="w-6 h-6 text-emerald-800 shrink-0"></i>
-                <span class="text-base sm:text-xl font-extrabold">病棟マニュアル</span>
+              <button type="button" id="menuWardManualBtn" class="tap-target menu-btn-green rounded-2xl border-[3px] px-4 py-3.5 sm:py-4 shadow-xs transition-colors flex items-center justify-center gap-2.5 text-base sm:text-lg font-extrabold">
+                <i data-lucide="book-open" class="w-5 h-5 sm:w-6 sm:h-6 text-[#1e7e34]"></i>
+                <span>病棟マニュアル</span>
               </button>
-              <button type="button" data-menu-nav="other-mgmt" class="menu-btn-green tap-target rounded-2xl border-[3px] px-3 sm:px-5 py-3.5 sm:py-4.5 landscape:py-3.5 text-center shadow-xs transition-transform active:scale-[0.98] flex flex-col sm:flex-row items-center justify-center gap-1.5 sm:gap-2.5">
-                <i data-lucide="settings-2" class="w-6 h-6 text-emerald-800 shrink-0"></i>
-                <span class="text-base sm:text-xl font-extrabold">その他管理</span>
+              <button type="button" id="menuOtherMgmtBtn" class="tap-target menu-btn-green rounded-2xl border-[3px] px-4 py-3.5 sm:py-4 shadow-xs transition-colors flex items-center justify-center gap-2.5 text-base sm:text-lg font-extrabold">
+                <i data-lucide="sliders-horizontal" class="w-5 h-5 sm:w-6 sm:h-6 text-[#1e7e34]"></i>
+                <span>その他管理</span>
               </button>
             </div>
           </section>
         </div>
       `;
 
-      // お知らせ一覧モーダル
-      const openNoticesList = () => {
-        const list = getActiveNotices();
-        openModal({
-          title: '病棟からのお知らせ（掲載中一覧）',
-          bodyHtml: list.length === 0
-            ? `<p class="text-slate-500 text-center py-4">現在掲載中のお知らせはありません。</p>`
-            : `<div class="space-y-3">${list.map(n => `
-                <div class="p-4 rounded-xl bg-amber-50 border-2 border-amber-300 space-y-1.5">
-                  <p class="text-base sm:text-xl font-bold text-slate-900 whitespace-pre-line break-words leading-relaxed">${esc(n.content)}</p>
-                  <div class="text-xs font-semibold text-amber-800 text-right">掲載期限：${esc(n.expiresAt || '無期限')}</div>
-                </div>
-              `).join('')}</div>`,
-          footerHtml: `<button type="button" id="closeNoticeListBtn" class="tap-target px-5 py-2 rounded-xl bg-blue-700 text-white text-sm font-bold">閉じる</button>`,
-          onMount: () => document.getElementById('closeNoticeListBtn').addEventListener('click', closeModal)
-        });
-      };
-      document.getElementById('openNoticesModalBtn').addEventListener('click', openNoticesList);
-      document.getElementById('noticeScrollContainer').addEventListener('click', openNoticesList);
-
-      // 病棟メニュー遷移
-      document.querySelectorAll('[data-menu-nav]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          state.view = btn.dataset.menuNav;
-          renderAll();
-        });
+      document.getElementById('homeNoticeBox').addEventListener('click', openNoticesListModal);
+      document.getElementById('menuMedSupportBtn').addEventListener('click', () => {
+        state.view = 'med-support';
+        renderAll();
+      });
+      document.getElementById('menuWardManualBtn').addEventListener('click', () => {
+        state.view = 'ward-manual';
+        renderAll();
+      });
+      document.getElementById('menuOtherMgmtBtn').addEventListener('click', () => {
+        state.view = 'other-mgmt';
+        renderAll();
       });
 
-      // スタッフカードのクリック＆ドラッグ並び替え（マウス＋タッチ長押し両対応）
-      bindHomeStaffDragAndClick();
+      bindHomeStaffDragDrop();
     }
 
-    function reorderStaffById(sourceId, targetId) {
-      if (!sourceId || !targetId || sourceId === targetId) return false;
-      const list = state.data.staff;
-      const fromIdx = list.findIndex(s => s.id === sourceId);
-      const toIdx = list.findIndex(s => s.id === targetId);
+    function openNoticesListModal() {
+      const activeNotices = getActiveNotices();
+      const bodyHtml = activeNotices.length === 0
+        ? `<p class="text-sm text-slate-600 text-center py-6">現在、掲載中のお知らせはありません。</p>`
+        : `<div class="space-y-3">
+            ${activeNotices.map(n => `
+              <div class="p-3.5 rounded-xl bg-amber-50 border-2 border-amber-300 space-y-1.5">
+                <div class="text-xs font-bold text-amber-800">掲載期限：${esc(n.expiresAt || '無期限')}</div>
+                <p class="text-base sm:text-lg font-extrabold text-slate-900 whitespace-pre-line break-words">${esc(n.content)}</p>
+              </div>
+            `).join('')}
+          </div>`;
+
+      openModal({
+        title: `病棟からのお知らせ一覧（${activeNotices.length}件）`,
+        bodyHtml,
+        footerHtml: `
+          <button type="button" id="goNoticeEditBtn" class="tap-target px-4 py-2 rounded-xl border-2 border-blue-300 bg-blue-50 text-blue-800 text-sm font-bold">お知らせを編集</button>
+          <button type="button" id="closeNoticeModalBtn" class="tap-target px-5 py-2 rounded-xl bg-slate-800 text-white text-sm font-bold">閉じる</button>
+        `,
+        onMount: () => {
+          document.getElementById('closeNoticeModalBtn').addEventListener('click', closeModal);
+          document.getElementById('goNoticeEditBtn').addEventListener('click', () => {
+            closeModal();
+            state.view = 'notices';
+            renderAll();
+          });
+        }
+      });
+    }
+
+    function getStaffGridColsClass() {
+      switch (state.staffGridCols) {
+        case '2':
+          return 'grid-cols-2';
+        case '3':
+          return 'grid-cols-3';
+        case '4':
+          return 'grid-cols-2 sm:grid-cols-4';
+        case '5':
+          return 'grid-cols-2 sm:grid-cols-5';
+        case '6':
+          return 'grid-cols-3 sm:grid-cols-6';
+        default: {
+          const staffCount = state.data.staff.length;
+          return staffCount <= 12
+            ? 'grid-cols-2 sm:grid-cols-3 md:grid-cols-4'
+            : staffCount <= 20
+              ? 'grid-cols-3 sm:grid-cols-4 md:grid-cols-5'
+              : 'grid-cols-3 sm:grid-cols-4 md:grid-cols-6';
+        }
+      }
+    }
+
+    function reorderStaffByIds(fromId, toId) {
+      if (!fromId || !toId || fromId === toId) return false;
+      const fromIdx = state.data.staff.findIndex(s => s.id === fromId);
+      const toIdx = state.data.staff.findIndex(s => s.id === toId);
       if (fromIdx < 0 || toIdx < 0) return false;
-      const [moved] = list.splice(fromIdx, 1);
-      list.splice(toIdx, 0, moved);
+      const temp = state.data.staff[fromIdx];
+      state.data.staff[fromIdx] = state.data.staff[toIdx];
+      state.data.staff[toIdx] = temp;
       saveStoredData();
       return true;
     }
 
-    function bindHomeStaffDragAndClick() {
+    function bindHomeStaffDragDrop() {
+      const cards = document.querySelectorAll('.home-staff-card');
       let draggedId = null;
-      let touchDragId = null;
-      let longPressTimer = null;
-      let suppressClick = false;
+      let touchDragging = false;
+      let touchHoldTimer = null;
+      let touchMoved = false;
+      let touchOverId = null;
 
-      document.querySelectorAll('[data-staff-card]').forEach(card => {
-        const sid = card.dataset.staffCard;
+      cards.forEach(card => {
+        const staffId = card.dataset.staffCard;
 
-        // 通常クリック
+        // クリックで個人詳細画面へ
         card.addEventListener('click', () => {
-          if (suppressClick) {
-            suppressClick = false;
-            return;
-          }
-          state.selectedStaffId = sid;
+          if (touchDragging || touchMoved) return;
+          state.selectedStaffId = staffId;
           state.view = 'staff-detail';
           renderAll();
         });
 
-        // HTML5ドラッグ（PC・マウス用）
+        // マウスドラッグ＆ドロップ
         card.addEventListener('dragstart', e => {
-          draggedId = sid;
+          draggedId = staffId;
           card.classList.add('dragging-card');
-          if (e.dataTransfer) e.dataTransfer.effectAllowed = 'move';
-        });
-        card.addEventListener('dragend', () => {
-          draggedId = null;
-          document.querySelectorAll('[data-staff-card]').forEach(c => c.classList.remove('dragging-card', 'drag-over-card'));
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', staffId);
+          }
         });
         card.addEventListener('dragover', e => {
           e.preventDefault();
-          if (draggedId && draggedId !== sid) card.classList.add('drag-over-card');
+          if (draggedId && draggedId !== staffId) {
+            card.classList.add('drag-over-card');
+          }
         });
         card.addEventListener('dragleave', () => {
           card.classList.remove('drag-over-card');
@@ -1064,50 +1403,76 @@
         card.addEventListener('drop', e => {
           e.preventDefault();
           card.classList.remove('drag-over-card');
-          if (reorderStaffById(draggedId, sid)) {
+          if (reorderStaffByIds(draggedId, staffId)) {
             renderAll();
             showToast('スタッフの並び順を変更しました', 'success');
           }
         });
+        card.addEventListener('dragend', () => {
+          draggedId = null;
+          document.querySelectorAll('.home-staff-card').forEach(c => {
+            c.classList.remove('dragging-card', 'drag-over-card');
+          });
+        });
 
-        // iPadタッチ長押しドラッグ用
+        // iPadタッチ長押しドラッグ
         card.addEventListener('touchstart', () => {
-          longPressTimer = setTimeout(() => {
-            touchDragId = sid;
-            suppressClick = true;
+          touchMoved = false;
+          touchOverId = null;
+          clearTimeout(touchHoldTimer);
+          touchHoldTimer = setTimeout(() => {
+            touchDragging = true;
+            draggedId = staffId;
             card.classList.add('dragging-card');
-          }, 320);
+          }, 300);
         }, { passive: true });
 
         card.addEventListener('touchmove', e => {
-          if (!touchDragId) {
-            clearTimeout(longPressTimer);
+          if (!touchDragging) {
+            clearTimeout(touchHoldTimer);
             return;
           }
+          touchMoved = true;
           e.preventDefault();
           const touch = e.touches[0];
           const el = document.elementFromPoint(touch.clientX, touch.clientY);
-          const targetCard = el ? el.closest('[data-staff-card]') : null;
-          document.querySelectorAll('[data-staff-card]').forEach(c => c.classList.remove('drag-over-card'));
-          if (targetCard && targetCard.dataset.staffCard !== touchDragId) {
+          const targetCard = el ? el.closest('.home-staff-card') : null;
+          document.querySelectorAll('.home-staff-card').forEach(c => c.classList.remove('drag-over-card'));
+          if (targetCard && targetCard.dataset.staffCard !== draggedId) {
             targetCard.classList.add('drag-over-card');
+            touchOverId = targetCard.dataset.staffCard;
+          } else {
+            touchOverId = null;
           }
         }, { passive: false });
 
-        card.addEventListener('touchend', e => {
-          clearTimeout(longPressTimer);
-          if (!touchDragId) return;
-          const touch = e.changedTouches[0];
-          const el = document.elementFromPoint(touch.clientX, touch.clientY);
-          const targetCard = el ? el.closest('[data-staff-card]') : null;
-          const targetId = targetCard ? targetCard.dataset.staffCard : null;
-          const srcId = touchDragId;
-          touchDragId = null;
-          document.querySelectorAll('[data-staff-card]').forEach(c => c.classList.remove('dragging-card', 'drag-over-card'));
-          if (reorderStaffById(srcId, targetId)) {
-            renderAll();
-            showToast('スタッフの並び順を変更しました', 'success');
+        card.addEventListener('touchend', () => {
+          clearTimeout(touchHoldTimer);
+          if (touchDragging) {
+            const from = draggedId;
+            const to = touchOverId;
+            touchDragging = false;
+            draggedId = null;
+            touchOverId = null;
+            document.querySelectorAll('.home-staff-card').forEach(c => {
+              c.classList.remove('dragging-card', 'drag-over-card');
+            });
+            if (reorderStaffByIds(from, to)) {
+              renderAll();
+              showToast('スタッフの並び順を変更しました', 'success');
+            }
+            setTimeout(() => { touchMoved = false; }, 120);
           }
+        });
+
+        card.addEventListener('touchcancel', () => {
+          clearTimeout(touchHoldTimer);
+          touchDragging = false;
+          draggedId = null;
+          touchOverId = null;
+          document.querySelectorAll('.home-staff-card').forEach(c => {
+            c.classList.remove('dragging-card', 'drag-over-card');
+          });
         });
       });
     }
@@ -1117,81 +1482,102 @@
       const staff = state.data.staff.find(s => s.id === state.selectedStaffId);
       if (!staff) {
         state.view = 'home';
-        renderAll();
+        renderHomeView(container);
         return;
       }
-      const eligibleTasks = state.data.tasks.filter(t => !(t.excludedStaffIds || []).includes(staff.id));
-      const sortedTasks = [...eligibleTasks].sort((a, b) => {
-        const aDone = (a.completedStaffIds || []).includes(staff.id) ? 1 : 0;
-        const bDone = (b.completedStaffIds || []).includes(staff.id) ? 1 : 0;
-        if (aDone !== bDone) return aDone - bDone;
-        return (a.dueDate || '9999-99-99').localeCompare(b.dueDate || '9999-99-99');
-      });
-
-      const tasksHtml = sortedTasks.length === 0
-        ? `<div class="p-8 text-center text-slate-500 bg-white rounded-2xl border-2 border-slate-200 font-medium">対象となっている課題はありません。</div>`
-        : sortedTasks.map(t => {
-            const completed = (t.completedStaffIds || []).includes(staff.id);
+      const st = getStaffAlertStatus(staff.id);
+      const taskCardsHtml = state.data.tasks.length === 0
+        ? `<div class="p-8 text-center text-slate-500 bg-white rounded-2xl border-2 border-slate-200">登録されている課題はありません。</div>`
+        : state.data.tasks.map(t => {
+            const isExcluded = (t.excludedStaffIds || []).includes(staff.id);
+            const isCompleted = !isExcluded && (t.completedStaffIds || []).includes(staff.id);
             const days = calcDaysUntil(t.dueDate);
-            let dueTag = '';
-            if (!completed && days !== null) {
-              if (days <= state.alertDays.red) {
-                dueTag = `<span class="px-2.5 py-0.5 rounded text-xs font-bold bg-rose-600 text-white">${days < 0 ? '期限超過' : days === 0 ? '本日期限 (赤)' : `あと${days}日 (赤)`}</span>`;
-              } else if (days <= state.alertDays.yellow) {
-                dueTag = `<span class="px-2.5 py-0.5 rounded text-xs font-bold bg-amber-500 text-white">あと${days}日 (黄)</span>`;
-              }
-            }
+            const dueBadge = isExcluded
+              ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-200 text-slate-600">対象外</span>'
+              : isCompleted
+                ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-600 text-white">完了</span>'
+                : days !== null && days <= state.alertDays.red
+                  ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-600 text-white">${days < 0 ? `期限超過(${Math.abs(days)}日)` : days === 0 ? '本日期限' : `あと${days}日`}</span>`
+                  : days !== null && days <= state.alertDays.yellow
+                    ? `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-600 text-white">あと${days}日</span>`
+                    : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-700 text-white">未完了</span>';
+
             return `
-              <div class="bg-white rounded-2xl border-2 ${completed ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-300'} p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-xs">
-                <div class="space-y-1.5 min-w-0">
+              <div class="bg-white rounded-2xl border-2 ${isExcluded ? 'border-slate-200 opacity-65' : isCompleted ? 'border-emerald-300 bg-emerald-50/30' : 'border-slate-300'} p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="space-y-1.5 min-w-0 flex-1">
                   <div class="flex items-center gap-2 flex-wrap">
-                    <span class="px-2.5 py-0.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">${esc(formatMediaLabel(t))}</span>
+                    ${dueBadge}
+                    <span class="px-2.5 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-xs sm:text-sm font-bold text-slate-700">${esc(formatMediaLabel(t))}</span>
                     <span class="text-xs sm:text-sm font-bold text-slate-600">期限：${esc(t.dueDate || '未設定')}</span>
-                    ${dueTag}
                   </div>
-                  <h3 class="text-lg sm:text-xl font-extrabold ${completed ? 'text-slate-500 line-through' : 'text-slate-900'} break-words">${esc(t.title)}</h3>
+                  <h3 class="text-lg sm:text-xl font-extrabold text-slate-900 break-words">${esc(t.title)}</h3>
                 </div>
-                <button type="button" data-toggle-task="${esc(t.id)}" class="tap-target shrink-0 px-5 py-3 rounded-xl text-sm sm:text-base font-extrabold border-2 transition-colors ${completed ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700' : 'bg-blue-700 hover:bg-blue-800 text-white border-blue-800'}">
-                  ${completed ? '✓ 完了済み（戻す）' : '完了にする'}
-                </button>
+                <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                  <button type="button" data-toggle-staff-task="${esc(t.id)}" ${isExcluded ? 'disabled' : ''} class="tap-target px-5 py-2.5 rounded-xl border-2 text-sm sm:text-base font-extrabold transition-colors ${isExcluded ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : isCompleted ? 'bg-emerald-600 hover:bg-emerald-700 text-white border-emerald-700' : 'bg-blue-700 hover:bg-blue-800 text-white border-blue-800'}">
+                    ${isCompleted ? '✓ 完了済み（戻す）' : '完了にする'}
+                  </button>
+                  <button type="button" data-toggle-exclude-task="${esc(t.id)}" class="tap-target px-3.5 py-2.5 rounded-xl border-2 text-xs sm:text-sm font-bold transition-colors ${isExcluded ? 'bg-slate-700 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}">
+                    ${isExcluded ? '対象に戻す' : '対象外'}
+                  </button>
+                </div>
               </div>
             `;
           }).join('');
 
       container.innerHTML = `
         <div class="space-y-4">
-          <div class="flex items-center justify-between gap-3 flex-wrap bg-white p-4 rounded-2xl border-2 border-slate-300 shadow-xs">
-            <div>
-              <div class="text-xs font-bold text-slate-500">${esc(staff.team || '所属未設定')}${staff.note ? ` / ${esc(staff.note)}` : ''}</div>
-              <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">${esc(staff.name)} さんの課題一覧</h1>
-            </div>
-            <button type="button" id="backToHomeBtn" class="tap-target inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-sm sm:text-base font-bold text-slate-800">
-              <i data-lucide="arrow-left" class="w-4 h-4"></i>
-              <span>ホームへ戻る</span>
+          <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+          <!-- タブ切替バー（簡易懸濁を先に表示 / 配合変化チェック） -->
+          <div class="grid grid-cols-2 gap-2.5 bg-white p-1.5 rounded-2xl border-2 border-slate-300 shadow-xs">
+            <button type="button" data-med-tab="suspension" class="tap-target py-2.5 px-4 rounded-xl text-sm sm:text-base font-extrabold transition-colors flex items-center justify-center gap-2 ${!isCompat ? 'bg-emerald-700 text-white shadow-xs' : 'bg-transparent text-slate-700 hover:bg-slate-100'}">
+              <i data-lucide="droplets" class="w-5 h-5"></i>
+              <span>簡易懸濁</span>
+            </button>
+            <button type="button" data-med-tab="compat" class="tap-target py-2.5 px-4 rounded-xl text-sm sm:text-base font-extrabold transition-colors flex items-center justify-center gap-2 ${isCompat ? 'bg-emerald-700 text-white shadow-xs' : 'bg-transparent text-slate-700 hover:bg-slate-100'}">
+              <i data-lucide="flask-conical" class="w-5 h-5"></i>
+              <span>配合変化チェック</span>
             </button>
           </div>
-          <div class="space-y-3">${tasksHtml}</div>
+          <div class="space-y-3">${taskCardsHtml}</div>
         </div>
       `;
 
-      document.getElementById('backToHomeBtn').addEventListener('click', () => {
+      document.getElementById('backHomeFromStaffBtn').addEventListener('click', () => {
         state.view = 'home';
         state.selectedStaffId = null;
         renderAll();
       });
 
-      document.querySelectorAll('[data-toggle-task]').forEach(btn => {
+      document.querySelectorAll('[data-toggle-staff-task]').forEach(btn => {
         btn.addEventListener('click', () => {
-          const task = state.data.tasks.find(t => t.id === btn.dataset.toggleTask);
+          const task = state.data.tasks.find(t => t.id === btn.dataset.toggleStaffTask);
           if (!task) return;
           task.completedStaffIds = task.completedStaffIds || [];
           const idx = task.completedStaffIds.indexOf(staff.id);
           if (idx >= 0) {
             task.completedStaffIds.splice(idx, 1);
-            showToast('未完了に戻しました', 'info');
+            showToast(`「${task.title}」を未完了に戻しました`, 'info');
           } else {
             task.completedStaffIds.push(staff.id);
-            showToast('課題を完了にしました！', 'success');
+            showToast(`「${task.title}」を完了にしました`, 'success');
+          }
+          saveStoredData();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('[data-toggle-exclude-task]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const task = state.data.tasks.find(t => t.id === btn.dataset.toggleExcludeTask);
+          if (!task) return;
+          task.excludedStaffIds = task.excludedStaffIds || [];
+          const idx = task.excludedStaffIds.indexOf(staff.id);
+          if (idx >= 0) {
+            task.excludedStaffIds.splice(idx, 1);
+          } else {
+            task.excludedStaffIds.push(staff.id);
+            task.completedStaffIds = (task.completedStaffIds || []).filter(id => id !== staff.id);
           }
           saveStoredData();
           renderAll();
@@ -1199,33 +1585,35 @@
       });
     }
 
-    // 課題設定画面（上部スタッフ一覧なし・媒体フィルターなし・行タップでスタッフ別状況へ遷移）
+    // 課題設定画面（上部スタッフ一覧バーなし・媒体絞り込みなし・行タップでスタッフ別状況へ遷移）
     function renderTasksView(container) {
       const rowsHtml = state.data.tasks.length === 0
-        ? `<tr><td colspan="5" class="py-8 text-center text-slate-500">登録されている課題はありません。</td></tr>`
+        ? `<tr><td colspan="5" class="py-8 text-center text-slate-500 font-medium">登録されている課題はありません。</td></tr>`
         : state.data.tasks.map(t => {
+            const excludedSet = new Set(t.excludedStaffIds || []);
+            const completedSet = new Set(t.completedStaffIds || []);
+            const targetStaff = state.data.staff.filter(s => !excludedSet.has(s.id));
+            const doneCount = targetStaff.filter(s => completedSet.has(s.id)).length;
             const days = calcDaysUntil(t.dueDate);
-            let dueCls = 'text-slate-700';
-            if (days !== null) {
-              if (days <= state.alertDays.red) dueCls = 'text-rose-600 font-bold';
-              else if (days <= state.alertDays.yellow) dueCls = 'text-amber-600 font-bold';
-            }
-            const eligibleStaff = state.data.staff.filter(s => !(t.excludedStaffIds || []).includes(s.id));
-            const doneCount = eligibleStaff.filter(s => (t.completedStaffIds || []).includes(s.id)).length;
+            const dueClass = days !== null && days <= state.alertDays.red
+              ? 'text-rose-700 font-extrabold'
+              : days !== null && days <= state.alertDays.yellow
+                ? 'text-amber-700 font-extrabold'
+                : 'text-slate-700 font-bold';
+
             return `
-              <tr data-open-task-detail="${esc(t.id)}" class="hover:bg-blue-50/70 cursor-pointer transition-colors">
-                <td class="py-3.5 px-4 font-bold text-base text-slate-900">
-                  <div class="flex items-center gap-2">
-                    <span>${esc(t.title)}</span>
-                    <i data-lucide="chevron-right" class="w-4 h-4 text-slate-400 shrink-0"></i>
-                  </div>
+              <tr data-open-task="${esc(t.id)}" class="hover:bg-blue-50/60 cursor-pointer transition-colors">
+                <td class="py-3.5 px-4 font-extrabold text-base text-slate-900">${esc(t.title)}</td>
+                <td class="py-3.5 px-4 text-sm font-bold text-slate-700">${esc(formatMediaLabel(t))}</td>
+                <td class="py-3.5 px-4 text-sm ${dueClass}">${esc(t.dueDate || '未設定')}</td>
+                <td class="py-3.5 px-4">
+                  <span class="px-2.5 py-1 rounded-full text-xs sm:text-sm font-bold ${doneCount === targetStaff.length && targetStaff.length > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-blue-100 text-blue-800'}">
+                    ${doneCount} / ${targetStaff.length}名 完了
+                  </span>
                 </td>
-                <td class="py-3.5 px-4 text-sm text-slate-700">${esc(formatMediaLabel(t))}</td>
-                <td class="py-3.5 px-4 text-sm ${dueCls} whitespace-nowrap">${esc(t.dueDate || '-')}</td>
-                <td class="py-3.5 px-4 text-sm font-bold text-slate-800 whitespace-nowrap">${doneCount} / ${eligibleStaff.length} 名</td>
-                <td class="py-3.5 px-4 text-right whitespace-nowrap" data-stop-row-click="true">
-                  <button type="button" data-edit-task="${esc(t.id)}" class="tap-target px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-blue-700 hover:bg-blue-100 mr-1">編集</button>
-                  <button type="button" data-del-task="${esc(t.id)}" class="tap-target px-3 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-rose-600 hover:bg-rose-100">削除</button>
+                <td class="py-3.5 px-4 text-right whitespace-nowrap">
+                  <button type="button" data-edit-task="${esc(t.id)}" class="tap-target px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-blue-700 hover:bg-blue-100 mr-1">編集</button>
+                  <button type="button" data-del-task="${esc(t.id)}" class="tap-target px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold text-rose-600 hover:bg-rose-100">削除</button>
                 </td>
               </tr>
             `;
@@ -1235,10 +1623,10 @@
         <div class="space-y-4">
           <div class="flex items-center justify-between gap-3 flex-wrap">
             <div>
-              <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">課題設定</h1>
-              <p class="text-xs sm:text-sm text-slate-600">各課題をタップするとスタッフ別の進捗状況を確認・変更できます。</p>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">課題設定（${state.data.tasks.length}件）</h1>
+              <p class="text-xs sm:text-sm text-slate-600">各課題をタップするとスタッフ別の完了状況画面へ移動します。</p>
             </div>
-            <button type="button" id="addTaskBtn" class="tap-target inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm sm:text-base font-bold shadow-xs">
+            <button type="button" id="addTaskBtn" class="tap-target inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm sm:text-base font-bold">
               <i data-lucide="plus" class="w-5 h-5"></i>
               <span>新規課題を追加</span>
             </button>
@@ -1251,7 +1639,7 @@
                   <th class="py-3 px-4 font-bold">課題名</th>
                   <th class="py-3 px-4 font-bold">媒体</th>
                   <th class="py-3 px-4 font-bold">期限</th>
-                  <th class="py-3 px-4 font-bold">完了状況</th>
+                  <th class="py-3 px-4 font-bold">進捗</th>
                   <th class="py-3 px-4 font-bold text-right">操作</th>
                 </tr>
               </thead>
@@ -1261,126 +1649,56 @@
 
           <!-- 下部CSV操作 -->
           <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
-            <div class="text-xs sm:text-sm font-bold text-slate-700">課題データのCSV入出力</div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <button type="button" id="exportTaskCsvBtn" class="tap-target px-3.5 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700">CSV出力</button>
-              <button type="button" id="importTaskCsvBtn" class="tap-target px-3.5 py-2 rounded-xl border-2 border-blue-300 bg-blue-50 hover:bg-blue-100 text-xs sm:text-sm font-bold text-blue-800">CSV取込（追加）</button>
+            <div class="text-xs sm:text-sm font-bold text-slate-700">課題一覧のCSV入出力</div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="exportTasksCsvBtn" class="tap-target px-3.5 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700">CSV出力</button>
+              <button type="button" id="importTasksCsvBtn" class="tap-target px-3.5 py-2 rounded-xl border-2 border-blue-300 bg-blue-50 hover:bg-blue-100 text-xs sm:text-sm font-bold text-blue-800">CSV取込</button>
             </div>
           </div>
         </div>
       `;
 
       document.getElementById('addTaskBtn').addEventListener('click', () => openTaskFormModal(null));
-      document.querySelectorAll('[data-open-task-detail]').forEach(row => {
+      document.getElementById('exportTasksCsvBtn').addEventListener('click', exportTasksCsv);
+      document.getElementById('importTasksCsvBtn').addEventListener('click', () => document.getElementById('taskCsvInput').click());
+
+      document.querySelectorAll('[data-open-task]').forEach(row => {
         row.addEventListener('click', e => {
-          if (e.target.closest('[data-stop-row-click]')) return;
-          state.selectedTaskId = row.dataset.openTaskDetail;
+          if (e.target.closest('button')) return;
+          state.selectedTaskId = row.dataset.openTask;
           state.view = 'task-detail';
           renderAll();
         });
       });
+
       document.querySelectorAll('[data-edit-task]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const task = state.data.tasks.find(t => t.id === btn.dataset.editTask);
-          if (task) openTaskFormModal(task);
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const t = state.data.tasks.find(x => x.id === btn.dataset.editTask);
+          if (t) openTaskFormModal(t);
         });
       });
+
       document.querySelectorAll('[data-del-task]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const task = state.data.tasks.find(t => t.id === btn.dataset.delTask);
-          if (!task) return;
-          openConfirmModal('課題の削除', `「${task.title}」を削除してもよろしいですか？`, '削除する', () => {
-            state.data.tasks = state.data.tasks.filter(t => t.id !== task.id);
+        btn.addEventListener('click', e => {
+          e.stopPropagation();
+          const t = state.data.tasks.find(x => x.id === btn.dataset.delTask);
+          if (!t) return;
+          openConfirmModal('課題の削除', `課題「${t.title}」を削除してもよろしいですか？`, '削除する', () => {
+            state.data.tasks = state.data.tasks.filter(x => x.id !== t.id);
             saveStoredData();
             renderAll();
             showToast('課題を削除しました', 'info');
           });
         });
       });
-      document.getElementById('exportTaskCsvBtn').addEventListener('click', exportTasksCsv);
-      document.getElementById('importTaskCsvBtn').addEventListener('click', () => document.getElementById('taskCsvInput').click());
-    }
-
-    // 課題別・スタッフ状況画面
-    function renderTaskDetailView(container) {
-      const task = state.data.tasks.find(t => t.id === state.selectedTaskId);
-      if (!task) {
-        state.view = 'tasks';
-        renderAll();
-        return;
-      }
-      const rowsHtml = state.data.staff.map(s => {
-        const excluded = (task.excludedStaffIds || []).includes(s.id);
-        const done = !excluded && (task.completedStaffIds || []).includes(s.id);
-        return `
-          <tr class="hover:bg-slate-50">
-            <td class="py-3 px-4 font-bold text-base text-slate-900">${esc(s.name)}</td>
-            <td class="py-3 px-4 text-sm text-slate-600">${esc(s.team || '-')}</td>
-            <td class="py-3 px-4">
-              <div class="flex items-center gap-2 flex-wrap">
-                <button type="button" data-set-staff-task-status="${esc(s.id)}:done" class="tap-target px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 ${done ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}">完了</button>
-                <button type="button" data-set-staff-task-status="${esc(s.id)}:todo" class="tap-target px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 ${!done && !excluded ? 'bg-blue-700 text-white border-blue-800' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}">未完了</button>
-                <button type="button" data-set-staff-task-status="${esc(s.id)}:excluded" class="tap-target px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold border-2 ${excluded ? 'bg-slate-600 text-white border-slate-700' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}">対象外</button>
-              </div>
-            </td>
-          </tr>
-        `;
-      }).join('');
-
-      container.innerHTML = `
-        <div class="space-y-4">
-          <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 flex items-center justify-between gap-3 flex-wrap shadow-xs">
-            <div>
-              <div class="flex items-center gap-2 flex-wrap text-xs sm:text-sm font-bold text-slate-600 mb-1">
-                <span class="px-2 py-0.5 rounded bg-slate-100 border border-slate-200">${esc(formatMediaLabel(task))}</span>
-                <span>期限：${esc(task.dueDate || '未設定')}</span>
-              </div>
-              <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">${esc(task.title)} — スタッフ別状況</h1>
-            </div>
-            <button type="button" id="backToTasksBtn" class="tap-target inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 border-2 border-slate-300 text-sm sm:text-base font-bold text-slate-800">
-              <i data-lucide="arrow-left" class="w-4 h-4"></i>
-              <span>課題設定へ戻る</span>
-            </button>
-          </div>
-
-          <div class="bg-white rounded-2xl border-2 border-slate-300 shadow-xs overflow-x-auto">
-            <table class="w-full text-left border-collapse">
-              <thead class="bg-slate-100 border-b-2 border-slate-200 text-xs sm:text-sm text-slate-700">
-                <tr>
-                  <th class="py-3 px-4 font-bold">スタッフ名</th>
-                  <th class="py-3 px-4 font-bold">所属</th>
-                  <th class="py-3 px-4 font-bold">ステータス</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-200">${rowsHtml}</tbody>
-            </table>
-          </div>
-        </div>
-      `;
-
-      document.getElementById('backToTasksBtn').addEventListener('click', () => {
-        state.view = 'tasks';
-        state.selectedTaskId = null;
-        renderAll();
-      });
-
-      document.querySelectorAll('[data-set-staff-task-status]').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const [staffId, status] = btn.dataset.setStaffTaskStatus.split(':');
-          task.completedStaffIds = (task.completedStaffIds || []).filter(id => id !== staffId);
-          task.excludedStaffIds = (task.excludedStaffIds || []).filter(id => id !== staffId);
-          if (status === 'done') task.completedStaffIds.push(staffId);
-          if (status === 'excluded') task.excludedStaffIds.push(staffId);
-          saveStoredData();
-          renderAll();
-        });
-      });
     }
 
     function openTaskFormModal(task) {
       const isEdit = Boolean(task);
-      const currentMedia = task ? task.media : MEDIA_OPTIONS[0];
-      const currentDetail = task ? (task.mediaDetail || '') : '';
+      const currentMedia = task && MEDIA_OPTIONS.includes(task.media) ? task.media : MEDIA_OPTIONS[0];
+      const showDetailInit = currentMedia === 'その他';
+
       openModal({
         title: isEdit ? '課題を編集' : '新規課題を追加',
         bodyHtml: `
@@ -1395,29 +1713,32 @@
                 ${MEDIA_OPTIONS.map(m => `<option value="${esc(m)}" ${currentMedia === m ? 'selected' : ''}>${esc(m)}</option>`).join('')}
               </select>
             </div>
-            <div id="taskMediaDetailWrap" class="${currentMedia === 'その他' ? '' : 'hidden'}">
-              <label for="taskMediaDetailInput" class="block text-xs font-bold text-slate-700 mb-1">その他の詳細（媒体名・実施方法など）</label>
-              <input id="taskMediaDetailInput" type="text" value="${esc(currentDetail)}" placeholder="例：紙テスト提出、院内動画視聴など" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-base font-medium" />
+            <div id="taskMediaDetailWrap" class="${showDetailInit ? '' : 'hidden'}">
+              <label for="taskMediaDetailInput" class="block text-xs font-bold text-slate-700 mb-1">その他の媒体詳細</label>
+              <input id="taskMediaDetailInput" type="text" value="${esc(task ? task.mediaDetail || '' : '')}" placeholder="例：紙配布テスト、病棟掲示確認など" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-base font-medium" />
             </div>
             <div>
-              <label for="taskDueInput" class="block text-xs font-bold text-slate-700 mb-1">期限日</label>
+              <label for="taskDueInput" class="block text-xs font-bold text-slate-700 mb-1">提出・完了期限</label>
               <input id="taskDueInput" type="date" value="${esc(task ? task.dueDate : offsetDateStr(14))}" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-base font-medium" />
             </div>
           </div>
         `,
         footerHtml: `
-          <button type="button" id="taskFormCancel" class="tap-target px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-sm font-bold text-slate-700">キャンセル</button>
-          <button type="button" id="taskFormSave" class="tap-target px-5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold">保存</button>
+          <button type="button" id="taskCancelBtn" class="tap-target px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-sm font-bold text-slate-700">キャンセル</button>
+          <button type="button" id="taskSaveBtn" class="tap-target px-5 py-2 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm font-bold">保存</button>
         `,
         onMount: () => {
           const mediaSel = document.getElementById('taskMediaSelect');
           const detailWrap = document.getElementById('taskMediaDetailWrap');
           mediaSel.addEventListener('change', () => {
-            if (mediaSel.value === 'その他') detailWrap.classList.remove('hidden');
-            else detailWrap.classList.add('hidden');
+            if (mediaSel.value === 'その他') {
+              detailWrap.classList.remove('hidden');
+            } else {
+              detailWrap.classList.add('hidden');
+            }
           });
-          document.getElementById('taskFormCancel').addEventListener('click', closeModal);
-          document.getElementById('taskFormSave').addEventListener('click', () => {
+          document.getElementById('taskCancelBtn').addEventListener('click', closeModal);
+          document.getElementById('taskSaveBtn').addEventListener('click', () => {
             const title = document.getElementById('taskTitleInput').value.trim();
             const media = mediaSel.value;
             const mediaDetail = media === 'その他' ? document.getElementById('taskMediaDetailInput').value.trim() : '';
@@ -1432,7 +1753,7 @@
               task.mediaDetail = mediaDetail;
               task.dueDate = dueDate;
             } else {
-              state.data.tasks.push({
+              state.data.tasks.unshift({
                 id: uid('tk'),
                 title,
                 media,
@@ -1445,9 +1766,100 @@
             saveStoredData();
             closeModal();
             renderAll();
-            showToast(isEdit ? '課題を更新しました' : '課題を追加しました', 'success');
+            showToast(isEdit ? '課題を更新しました' : '新規課題を追加しました', 'success');
           });
         }
+      });
+    }
+
+    // 課題ごとのスタッフ別状況画面（戻るボタン付き）
+    function renderTaskDetailView(container) {
+      const task = state.data.tasks.find(t => t.id === state.selectedTaskId);
+      if (!task) {
+        state.view = 'tasks';
+        renderTasksView(container);
+        return;
+      }
+
+      const excludedSet = new Set(task.excludedStaffIds || []);
+      const completedSet = new Set(task.completedStaffIds || []);
+      const targetCount = state.data.staff.filter(s => !excludedSet.has(s.id)).length;
+      const doneCount = state.data.staff.filter(s => !excludedSet.has(s.id) && completedSet.has(s.id)).length;
+
+      const staffRowsHtml = state.data.staff.map(s => {
+        const isExcluded = excludedSet.has(s.id);
+        const isCompleted = !isExcluded && completedSet.has(s.id);
+        return `
+          <div class="bg-white rounded-2xl border-2 ${isExcluded ? 'border-slate-200 opacity-65' : isCompleted ? 'border-emerald-300 bg-emerald-50/40' : 'border-slate-300'} p-3.5 flex items-center justify-between gap-2 shadow-xs">
+            <div class="min-w-0">
+              <div class="text-base sm:text-lg font-extrabold text-slate-900 truncate">${esc(s.name)}</div>
+              <div class="text-xs text-slate-500">${esc(s.team || '-')}</div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-td-toggle-done="${esc(s.id)}" ${isExcluded ? 'disabled' : ''} class="tap-target px-3.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-extrabold ${isExcluded ? 'bg-slate-100 text-slate-400 border-slate-200 cursor-not-allowed' : isCompleted ? 'bg-emerald-600 text-white border-emerald-700' : 'bg-white text-blue-700 border-blue-300 hover:bg-blue-50'}">
+                ${isCompleted ? '✓ 完了' : '未完了'}
+              </button>
+              <button type="button" data-td-toggle-excl="${esc(s.id)}" class="tap-target px-2.5 py-2 rounded-xl border-2 text-xs font-bold ${isExcluded ? 'bg-slate-700 text-white border-slate-800' : 'bg-white text-slate-600 border-slate-300 hover:bg-slate-50'}">
+                ${isExcluded ? '対象外' : '除外'}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-bold ${st.pillClass}">
+                  ${st.incompleteCount > 0 ? `未完了 ${st.incompleteCount}件` : '全課題完了'}
+                </span>
+                ${staff.team ? `<span class="px-2.5 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-xs sm:text-sm font-bold text-slate-700">${esc(staff.team)}</span>` : ''}
+                ${staff.note ? `<span class="text-xs sm:text-sm text-slate-600 font-medium">${esc(staff.note)}</span>` : ''}
+              </div>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">${esc(staff.name)}</h1>
+            </div>
+            <button type="button" id="backHomeFromStaffBtn" class="tap-target px-4 py-2.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-sm sm:text-base font-bold text-slate-700">
+              ホームへ戻る
+            </button>
+          </div>
+          <div class="space-y-3">${taskCardsHtml}</div>
+        </div>
+      `;
+
+      document.getElementById('backToTasksBtn').addEventListener('click', () => {
+        state.view = 'tasks';
+        state.selectedTaskId = null;
+        renderAll();
+      });
+
+      document.querySelectorAll('[data-td-toggle-done]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sid = btn.dataset.tdToggleDone;
+          task.completedStaffIds = task.completedStaffIds || [];
+          const idx = task.completedStaffIds.indexOf(sid);
+          if (idx >= 0) task.completedStaffIds.splice(idx, 1);
+          else task.completedStaffIds.push(sid);
+          saveStoredData();
+          renderAll();
+        });
+      });
+
+      document.querySelectorAll('[data-td-toggle-excl]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const sid = btn.dataset.tdToggleExcl;
+          task.excludedStaffIds = task.excludedStaffIds || [];
+          const idx = task.excludedStaffIds.indexOf(sid);
+          if (idx >= 0) {
+            task.excludedStaffIds.splice(idx, 1);
+          } else {
+            task.excludedStaffIds.push(sid);
+            task.completedStaffIds = (task.completedStaffIds || []).filter(id => id !== sid);
+          }
+          saveStoredData();
+          renderAll();
+        });
       });
     }
 
@@ -1476,15 +1888,15 @@
           }).join('');
 
       container.innerHTML = `
-        <div class="space-y-4">
-          <div class="flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">お知らせ登録</h1>
-              <p class="text-xs sm:text-sm text-slate-600">ホーム画面上部に表示される病棟からのお知らせを管理します（デフォルト期限：1週間）。</p>
-            </div>
-            <button type="button" id="addNoticeBtn" class="tap-target inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm sm:text-base font-bold">
-              <i data-lucide="plus" class="w-5 h-5"></i>
-              <span>お知らせを追加</span>
+          <!-- タブ切替バー（簡易懸濁を先に表示 / 配合変化チェック） -->
+          <div class="grid grid-cols-2 gap-2.5 bg-white p-1.5 rounded-2xl border-2 border-slate-300 shadow-xs">
+            <button type="button" data-med-tab="suspension" class="tap-target py-2.5 px-4 rounded-xl text-sm sm:text-base font-extrabold transition-colors flex items-center justify-center gap-2 ${!isCompat ? 'bg-emerald-700 text-white shadow-xs' : 'bg-transparent text-slate-700 hover:bg-slate-100'}">
+              <i data-lucide="droplets" class="w-5 h-5"></i>
+              <span>簡易懸濁</span>
+            </button>
+            <button type="button" data-med-tab="compat" class="tap-target py-2.5 px-4 rounded-xl text-sm sm:text-base font-extrabold transition-colors flex items-center justify-center gap-2 ${isCompat ? 'bg-emerald-700 text-white shadow-xs' : 'bg-transparent text-slate-700 hover:bg-slate-100'}">
+              <i data-lucide="flask-conical" class="w-5 h-5"></i>
+              <span>配合変化チェック</span>
             </button>
           </div>
           <div class="space-y-3">${rowsHtml}</div>
@@ -1579,17 +1991,40 @@
         `;
       }).join('');
 
+      const colOptions = [
+        { value: 'auto', label: '自動' },
+        { value: '2', label: '2列' },
+        { value: '3', label: '3列' },
+        { value: '4', label: '4列' },
+        { value: '5', label: '5列' },
+        { value: '6', label: '6列' }
+      ];
+      const colButtonsHtml = colOptions.map(opt => {
+        const active = state.staffGridCols === opt.value;
+        return `<button type="button" data-staff-cols="${opt.value}" class="tap-target px-3.5 py-2 rounded-xl border-2 text-xs sm:text-sm font-bold transition-colors ${active ? 'bg-blue-700 hover:bg-blue-800 text-white border-blue-700 shadow-xs' : 'bg-white hover:bg-slate-50 text-slate-700 border-slate-300'}">${opt.label}</button>`;
+      }).join('');
+
       container.innerHTML = `
         <div class="space-y-4">
           <div class="flex items-center justify-between gap-3 flex-wrap">
             <div>
               <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">スタッフ設定（${state.data.staff.length}名）</h1>
-              <p class="text-xs sm:text-sm text-slate-600">行をドラッグして並び順を変更できます。</p>
+              <p class="text-xs sm:text-sm text-slate-600">行をドラッグしてスタッフ2名の位置を入れ替えできます。</p>
             </div>
             <button type="button" id="addStaffBtn" class="tap-target inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm sm:text-base font-bold">
               <i data-lucide="user-plus" class="w-5 h-5"></i>
               <span>スタッフを追加</span>
             </button>
+          </div>
+
+          <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-slate-800">ホーム画面のスタッフ表示列数</div>
+              <div class="text-xs text-slate-500">「自動」は登録人数に応じて4〜6列に調整します。</div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              ${colButtonsHtml}
+            </div>
           </div>
 
           <div class="bg-white rounded-2xl border-2 border-slate-300 shadow-xs overflow-x-auto">
@@ -1623,6 +2058,17 @@
       `;
 
       document.getElementById('addStaffBtn').addEventListener('click', () => openStaffFormModal(null));
+      document.querySelectorAll('[data-staff-cols]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const val = btn.dataset.staffCols;
+          if (!VALID_STAFF_COLS.includes(val)) return;
+          state.staffGridCols = val;
+          saveStaffGridCols();
+          renderAll();
+          const label = val === 'auto' ? '自動' : `${val}列`;
+          showToast(`ホーム画面の表示列数を「${label}」に設定しました`, 'success');
+        });
+      });
       document.querySelectorAll('[data-edit-staff]').forEach(btn => {
         btn.addEventListener('click', () => {
           const s = state.data.staff.find(x => x.id === btn.dataset.editStaff);
@@ -1645,10 +2091,11 @@
           });
         });
       });
+
       document.getElementById('exportStaffCsvBtn').addEventListener('click', exportStaffCsv);
       document.getElementById('importStaffCsvBtn').addEventListener('click', () => document.getElementById('staffCsvInput').click());
 
-      // テーブル行ドラッグ並び替え
+      // テーブル行のドラッグ並び替え
       let dragRowId = null;
       document.querySelectorAll('.staff-settings-row').forEach(row => {
         const rid = row.dataset.staffRow;
@@ -1656,21 +2103,24 @@
           dragRowId = rid;
           row.classList.add('opacity-50');
         });
-        row.addEventListener('dragend', () => {
-          dragRowId = null;
-          document.querySelectorAll('.staff-settings-row').forEach(r => r.classList.remove('opacity-50', 'bg-blue-50'));
-        });
         row.addEventListener('dragover', e => {
           e.preventDefault();
           if (dragRowId && dragRowId !== rid) row.classList.add('bg-blue-50');
         });
-        row.addEventListener('dragleave', () => row.classList.remove('bg-blue-50'));
+        row.addEventListener('dragleave', () => {
+          row.classList.remove('bg-blue-50');
+        });
         row.addEventListener('drop', e => {
           e.preventDefault();
-          if (reorderStaffById(dragRowId, rid)) {
+          row.classList.remove('bg-blue-50');
+          if (reorderStaffByIds(dragRowId, rid)) {
             renderAll();
-            showToast('並び順を更新しました', 'success');
+            showToast('スタッフの並び順を更新しました', 'success');
           }
+        });
+        row.addEventListener('dragend', () => {
+          dragRowId = null;
+          row.classList.remove('opacity-50', 'bg-blue-50');
         });
       });
     }
@@ -1678,7 +2128,7 @@
     function openStaffFormModal(staff) {
       const isEdit = Boolean(staff);
       openModal({
-        title: isEdit ? 'スタッフ情報を編集' : 'スタッフを追加',
+        title: isEdit ? 'スタッフを編集' : 'スタッフを追加',
         bodyHtml: `
           <div class="space-y-3.5">
             <div>
@@ -1687,11 +2137,11 @@
             </div>
             <div>
               <label for="staffTeamInput" class="block text-xs font-bold text-slate-700 mb-1">所属・チーム</label>
-              <input id="staffTeamInput" type="text" value="${esc(staff ? staff.team : '')}" placeholder="例：Aチーム" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-base font-medium" />
+              <input id="staffTeamInput" type="text" value="${esc(staff ? staff.team || '' : '')}" placeholder="例：Aチーム" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-base font-medium" />
             </div>
             <div>
               <label for="staffNoteInput" class="block text-xs font-bold text-slate-700 mb-1">メモ</label>
-              <input id="staffNoteInput" type="text" value="${esc(staff ? staff.note : '')}" placeholder="例：リーダー、新人など" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-base font-medium" />
+              <input id="staffNoteInput" type="text" value="${esc(staff ? staff.note || '' : '')}" placeholder="例：リーダー、新人など" class="w-full px-3.5 py-2.5 rounded-xl border-2 border-slate-300 text-base font-medium" />
             </div>
           </div>
         `,
@@ -1725,23 +2175,14 @@
       });
     }
 
-    // 薬剤サポート画面
+    // 薬剤サポート画面（配合変化チェッカー ＆ 簡易懸濁タブ）
     function renderMedSupportView(container) {
-      container.innerHTML = `
-        <div class="space-y-4">
-          <div class="flex items-center justify-between gap-3 flex-wrap">
-            <div>
-              <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">薬剤サポート（配合変化チェッカー）</h1>
-              <p class="text-xs sm:text-sm text-slate-600">併用する薬剤を2つ以上タップすると、院内登録ルールに基づく配合判定を表示します。</p>
-            </div>
-            <div class="flex items-center gap-2">
-              <button type="button" id="addCompatRuleBtn" class="tap-target px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold">+ 配合ルール追加</button>
-              <button type="button" id="backHomeFromMedBtn" class="tap-target px-3.5 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700">ホームへ戻る</button>
-            </div>
-          </div>
+      const isCompat = state.medTab !== 'suspension';
 
+      const tabBodyHtml = isCompat
+        ? `
           <div class="bg-white rounded-2xl border-2 border-emerald-300 p-4 shadow-xs space-y-3">
-            <h2 class="text-sm sm:text-base font-extrabold text-emerald-900">判定結果</h2>
+            <h2 class="text-sm sm:text-base font-extrabold text-emerald-900">配合変化 判定結果</h2>
             <div id="compatResultArea">${buildCompatResultHtml()}</div>
           </div>
 
@@ -1764,6 +2205,70 @@
               <button type="button" id="importCompatCsvBtn" class="tap-target px-3.5 py-2 rounded-xl border-2 border-emerald-300 bg-emerald-50 text-xs sm:text-sm font-bold text-emerald-800">CSV取込</button>
             </div>
           </div>
+        `
+        : `
+          <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 shadow-xs space-y-3">
+            <div class="flex items-center gap-2">
+              <input id="suspensionSearchInput" type="text" value="${esc(state.suspensionSearchQuery)}" placeholder="薬剤名・注意点で検索（例：バイアスピリン、腸溶、8Fr）" class="flex-1 px-4 py-2.5 rounded-xl border-2 border-slate-300 text-base font-medium" />
+              <button type="button" id="clearSuspensionSearchBtn" class="tap-target px-3.5 py-2 rounded-xl border-2 border-slate-200 bg-slate-50 text-xs sm:text-sm font-bold text-slate-600">クリア</button>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              ${[
+                { key: 'all', label: 'すべて' },
+                { key: 'ok', label: '懸濁可（OK）' },
+                { key: 'caution', label: '条件付・要注意' },
+                { key: 'ng', label: '懸濁不可（NG）' }
+              ].map(f => `
+                <button type="button" data-susp-filter="${f.key}" class="tap-target px-3.5 py-1.5 rounded-xl border-2 text-xs sm:text-sm font-bold transition-colors ${state.suspensionStatusFilter === f.key ? 'bg-emerald-700 text-white border-emerald-800' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}">${f.label}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div id="suspensionListArea" class="space-y-3">
+            ${buildSuspensionListHtml()}
+          </div>
+
+          <div class="bg-white rounded-2xl border-2 border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="text-xs sm:text-sm font-bold text-slate-700">簡易懸濁データのCSV入出力（現在 <span id="suspensionCountLabel">${(state.data.suspensionDrugs || []).length}</span>件）</div>
+              <div class="text-xs text-slate-500">※CSV取込時に「既存データを残して追加」または「全件置換」を選択できます。</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" id="exportSuspensionCsvBtn" class="tap-target px-3.5 py-2 rounded-xl border-2 border-slate-300 bg-white text-xs sm:text-sm font-bold text-slate-700">CSV出力</button>
+              <button type="button" id="importSuspensionCsvBtn" class="tap-target px-3.5 py-2 rounded-xl border-2 border-emerald-300 bg-emerald-50 text-xs sm:text-sm font-bold text-emerald-800">CSV取込</button>
+            </div>
+          </div>
+        `;
+
+      container.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">薬剤サポート</h1>
+              <p class="text-xs sm:text-sm text-slate-600">${isCompat ? '併用する薬剤を2つ以上タップすると、院内登録ルールに基づく配合判定を表示します。' : '経管投与時の簡易懸濁可否・適温・通過チューブ目安を確認・検索できます。'}</p>
+            </div>
+            <div class="flex items-center gap-2">
+              ${isCompat
+                ? `<button type="button" id="addCompatRuleBtn" class="tap-target px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold">+ 配合ルール追加</button>`
+                : `<button type="button" id="addSuspensionBtn" class="tap-target px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold">+ 簡易懸濁データ追加</button>`
+              }
+              <button type="button" id="backHomeFromMedBtn" class="tap-target px-3.5 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-xs sm:text-sm font-bold text-slate-700">ホームへ戻る</button>
+            </div>
+          </div>
+
+          <!-- タブ切替バー（配合変化チェック / 簡易懸濁） -->
+          <div class="grid grid-cols-2 gap-2.5 bg-white p-1.5 rounded-2xl border-2 border-slate-300 shadow-xs">
+            <button type="button" data-med-tab="compat" class="tap-target py-2.5 px-4 rounded-xl text-sm sm:text-base font-extrabold transition-colors flex items-center justify-center gap-2 ${isCompat ? 'bg-emerald-700 text-white shadow-xs' : 'bg-transparent text-slate-700 hover:bg-slate-100'}">
+              <i data-lucide="flask-conical" class="w-5 h-5"></i>
+              <span>配合変化チェック</span>
+            </button>
+            <button type="button" data-med-tab="suspension" class="tap-target py-2.5 px-4 rounded-xl text-sm sm:text-base font-extrabold transition-colors flex items-center justify-center gap-2 ${!isCompat ? 'bg-emerald-700 text-white shadow-xs' : 'bg-transparent text-slate-700 hover:bg-slate-100'}">
+              <i data-lucide="droplets" class="w-5 h-5"></i>
+              <span>簡易懸濁</span>
+            </button>
+          </div>
+
+          ${tabBodyHtml}
         </div>
       `;
 
@@ -1771,31 +2276,62 @@
         state.view = 'home';
         renderAll();
       });
-      document.getElementById('addCompatRuleBtn').addEventListener('click', openCompatRuleModal);
-      const searchInput = document.getElementById('compatSearchInput');
-      searchInput.addEventListener('input', () => {
-        state.compatSearchQuery = searchInput.value;
-        const listEl = document.getElementById('compatDrugGrid');
-        if (listEl) {
-          listEl.innerHTML = buildCompatDrugListHtml(state.compatSearchQuery);
-          bindCompatDrugToggleEvents();
-        }
-      });
-      document.getElementById('clearCompatSearchBtn').addEventListener('click', () => {
-        state.compatSearchQuery = '';
-        searchInput.value = '';
-        updateCompatDynamicAreas();
-      });
-      document.getElementById('exportCompatCsvBtn').addEventListener('click', exportCompatCsv);
-      document.getElementById('importCompatCsvBtn').addEventListener('click', () => document.getElementById('compatCsvInput').click());
 
-      bindCompatDrugToggleEvents();
-      const clearBtn = document.getElementById('clearCompatSelectionBtn');
-      if (clearBtn) {
-        clearBtn.addEventListener('click', () => {
-          state.selectedCompatDrugs = [];
+      document.querySelectorAll('[data-med-tab]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.medTab = btn.dataset.medTab;
+          renderAll();
+        });
+      });
+
+      if (isCompat) {
+        document.getElementById('addCompatRuleBtn').addEventListener('click', openCompatRuleModal);
+        const searchInput = document.getElementById('compatSearchInput');
+        searchInput.addEventListener('input', () => {
+          state.compatSearchQuery = searchInput.value;
+          const listEl = document.getElementById('compatDrugGrid');
+          if (listEl) {
+            listEl.innerHTML = buildCompatDrugListHtml(state.compatSearchQuery);
+            bindCompatDrugToggleEvents();
+          }
+        });
+        document.getElementById('clearCompatSearchBtn').addEventListener('click', () => {
+          state.compatSearchQuery = '';
+          searchInput.value = '';
           updateCompatDynamicAreas();
         });
+        document.getElementById('exportCompatCsvBtn').addEventListener('click', exportCompatCsv);
+        document.getElementById('importCompatCsvBtn').addEventListener('click', () => document.getElementById('compatCsvInput').click());
+
+        bindCompatDrugToggleEvents();
+        const clearBtn = document.getElementById('clearCompatSelectionBtn');
+        if (clearBtn) {
+          clearBtn.addEventListener('click', () => {
+            state.selectedCompatDrugs = [];
+            updateCompatDynamicAreas();
+          });
+        }
+      } else {
+        document.getElementById('addSuspensionBtn').addEventListener('click', () => openSuspensionModal(null));
+        const suspInput = document.getElementById('suspensionSearchInput');
+        suspInput.addEventListener('input', () => {
+          state.suspensionSearchQuery = suspInput.value;
+          updateSuspensionListArea();
+        });
+        document.getElementById('clearSuspensionSearchBtn').addEventListener('click', () => {
+          state.suspensionSearchQuery = '';
+          suspInput.value = '';
+          updateSuspensionListArea();
+        });
+        document.querySelectorAll('[data-susp-filter]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            state.suspensionStatusFilter = btn.dataset.suspFilter;
+            renderAll();
+          });
+        });
+        document.getElementById('exportSuspensionCsvBtn').addEventListener('click', exportSuspensionCsv);
+        document.getElementById('importSuspensionCsvBtn').addEventListener('click', () => document.getElementById('suspensionCsvInput').click());
+        bindSuspensionCardEvents();
       }
     }
 
@@ -2161,35 +2697,72 @@
       showToast('配合変化ルールCSVを出力しました', 'success');
     }
 
+    function exportSuspensionCsv() {
+      const statusLabel = s => s === 'ok' ? '可' : s === 'ng' ? '不可' : '条件付・要注意';
+      const rows = [
+        ['商品名', '簡易懸濁の可否', '簡易懸濁の備考', '粉砕脱カプセルの可否', '条件や備考', 'メモ'],
+        ...(state.data.suspensionDrugs || []).map(d => [
+          d.name || '',
+          statusLabel(d.suspensionStatus || d.status),
+          d.suspensionNote !== undefined ? d.suspensionNote : (d.note || ''),
+          statusLabel(d.crushStatus),
+          d.crushNote || '',
+          d.memo || ''
+        ])
+      ];
+      downloadCsv(`suspension_drugs_${todayDateStr()}.csv`, rows);
+      showToast('簡易懸濁データCSVを出力しました', 'success');
+    }
+
+    // UTF-8 と Shift-JIS を自動判定してCSVファイルを読み込むヘルパー
+    function readCsvFileSmart(file, onLoaded, onError) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        try {
+          const buf = reader.result;
+          let text = new TextDecoder('utf-8', { fatal: false }).decode(buf);
+          // 文字化け置換文字（U+FFFD）が含まれる場合は Shift-JIS で再デコード
+          if (text.includes('\uFFFD')) {
+            text = new TextDecoder('shift-jis', { fatal: false }).decode(buf);
+          }
+          onLoaded(text);
+        } catch (err) {
+          if (typeof onError === 'function') onError(err);
+        }
+      };
+      reader.onerror = () => {
+        if (typeof onError === 'function') onError(new Error('File read error'));
+      };
+      reader.readAsArrayBuffer(file);
+    }
+
     function bindFileInputs() {
-      // スタッフCSV取込（全件置換・同名スタッフの課題進捗は引き継ぎ）
+      // スタッフCSV取込（全件置換）
       document.getElementById('staffCsvInput').addEventListener('change', e => {
         const file = e.target.files[0];
         e.target.value = '';
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
+        readCsvFileSmart(file, (text) => {
           try {
-            const rows = parseCsvText(reader.result);
+            const rows = parseCsvText(text);
             const dataRows = rows.length > 0 && rows[0][0] === '氏名' ? rows.slice(1) : rows;
-            const existingByName = new Map();
-            state.data.staff.forEach(s => {
-              if (!existingByName.has(s.name)) existingByName.set(s.name, s);
-            });
+            const existingByName = new Map(state.data.staff.map(s => [s.name, s]));
             const newStaff = [];
             dataRows.forEach(cols => {
               const name = (cols[0] || '').trim();
               if (!name) return;
+              const team = (cols[1] || '').trim();
+              const note = (cols[2] || '').trim();
               const prev = existingByName.get(name);
               newStaff.push({
                 id: prev ? prev.id : uid('st'),
                 name,
-                team: (cols[1] || '').trim(),
-                note: (cols[2] || '').trim()
+                team,
+                note
               });
             });
             if (newStaff.length === 0) {
-              showToast('取り込めるスタッフが見つかりませんでした', 'warning');
+              showToast('取り込めるスタッフデータが見つかりませんでした', 'warning');
               return;
             }
             const validIds = new Set(newStaff.map(s => s.id));
@@ -2204,8 +2777,7 @@
           } catch (err) {
             showToast('CSVの読み込みに失敗しました', 'error');
           }
-        };
-        reader.readAsText(file, 'UTF-8');
+        }, () => showToast('CSVの読み込みに失敗しました', 'error'));
       });
 
       // 課題CSV取込
@@ -2213,10 +2785,9 @@
         const file = e.target.files[0];
         e.target.value = '';
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
+        readCsvFileSmart(file, (text) => {
           try {
-            const rows = parseCsvText(reader.result);
+            const rows = parseCsvText(text);
             const dataRows = rows.length > 0 && rows[0][0] === '課題名' ? rows.slice(1) : rows;
             let count = 0;
             dataRows.forEach(cols => {
@@ -2242,8 +2813,7 @@
           } catch (err) {
             showToast('課題CSVの読み込みに失敗しました', 'error');
           }
-        };
-        reader.readAsText(file, 'UTF-8');
+        }, () => showToast('課題CSVの読み込みに失敗しました', 'error'));
       });
 
       // 配合変化CSV取込
@@ -2251,10 +2821,9 @@
         const file = e.target.files[0];
         e.target.value = '';
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = () => {
+        readCsvFileSmart(file, (text) => {
           try {
-            const rows = parseCsvText(reader.result);
+            const rows = parseCsvText(text);
             const dataRows = rows.length > 0 && rows[0][0] === '薬剤A' ? rows.slice(1) : rows;
             let count = 0;
             dataRows.forEach(cols => {
@@ -2270,12 +2839,99 @@
             });
             saveStoredData();
             renderAll();
-            showToast(`${count}件の配合ルールを取り込みました`, 'success');
+            showToast(`${count}件の配合変化ルールを取り込みました`, 'success');
           } catch (err) {
-            showToast('配合CSVの読み込みに失敗しました', 'error');
+            showToast('配合変化CSVの読み込みに失敗しました', 'error');
           }
+        }, () => showToast('配合変化CSVの読み込みに失敗しました', 'error'));
+      });
+
+      // 簡易懸濁CSV取込（商品名, 簡易懸濁の可否, 簡易懸濁の備考, 粉砕脱カプセルの可否, 条件や備考, メモ）
+      document.getElementById('suspensionCsvInput').addEventListener('change', e => {
+        const file = e.target.files[0];
+        e.target.value = '';
+        if (!file) return;
+        const normalizeStatus = val => {
+          const v = (val || '').trim().toLowerCase();
+          if (v === 'ok' || v === '可' || v === '〇' || v === '○' || v === '可能') return 'ok';
+          if (v === 'ng' || v === '不可' || v === '×' || v === '✕') return 'ng';
+          return 'caution';
         };
-        reader.readAsText(file, 'UTF-8');
+        readCsvFileSmart(file, (text) => {
+          try {
+            const rows = parseCsvText(text);
+            const first = rows.length > 0 ? (rows[0][0] || '').trim() : '';
+            const dataRows = first === '商品名' || first === '薬剤名' ? rows.slice(1) : rows;
+            const importedItems = [];
+            dataRows.forEach(cols => {
+              const name = (cols[0] || '').trim();
+              if (!name) return;
+              const suspensionStatus = normalizeStatus(cols[1]);
+              const suspensionNote = (cols[2] || '').trim();
+              const crushStatus = normalizeStatus(cols[3]);
+              const crushNote = (cols[4] || '').trim();
+              const memo = (cols[5] || '').trim();
+              importedItems.push({
+                id: uid('sp'),
+                name,
+                suspensionStatus,
+                suspensionNote,
+                crushStatus,
+                crushNote,
+                memo
+              });
+            });
+            if (importedItems.length === 0) {
+              showToast('取り込める簡易懸濁データが見つかりませんでした', 'warning');
+              return;
+            }
+            const existingCount = (state.data.suspensionDrugs || []).length;
+            if (existingCount === 0) {
+              state.data.suspensionDrugs = importedItems;
+              saveStoredData();
+              renderAll();
+              showToast(`${importedItems.length}件の簡易懸濁データを取り込みました`, 'success');
+              return;
+            }
+            openModal({
+              title: '簡易懸濁CSVの取り込み方法',
+              bodyHtml: `
+                <div class="space-y-3 text-sm sm:text-base text-slate-700 leading-relaxed">
+                  <p>CSVから <strong>${importedItems.length}件</strong> の簡易懸濁データを読み込みました。</p>
+                  <p>現在の登録データ（<strong>${existingCount}件</strong>）を残して追加するか、すべて置き換えるか選択してください。</p>
+                  <div class="rounded-xl bg-slate-50 border border-slate-200 p-3 text-xs sm:text-sm space-y-1.5">
+                    <div><strong class="text-emerald-800">残して追加：</strong>既存の${existingCount}件に${importedItems.length}件を追加します（合計 ${existingCount + importedItems.length}件）</div>
+                    <div><strong class="text-rose-700">置き換える：</strong>既存の${existingCount}件を削除し、CSVの${importedItems.length}件に全件置換します</div>
+                  </div>
+                </div>
+              `,
+              footerHtml: `
+                <button type="button" id="suspImportCancelBtn" class="tap-target px-3.5 py-2 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-100 text-xs sm:text-sm font-bold text-slate-700">キャンセル</button>
+                <button type="button" id="suspImportReplaceBtn" class="tap-target px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs sm:text-sm font-bold">置き換える</button>
+                <button type="button" id="suspImportAppendBtn" class="tap-target px-4 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white text-xs sm:text-sm font-bold">残して追加</button>
+              `,
+              onMount: () => {
+                document.getElementById('suspImportCancelBtn').addEventListener('click', closeModal);
+                document.getElementById('suspImportAppendBtn').addEventListener('click', () => {
+                  state.data.suspensionDrugs = [...(state.data.suspensionDrugs || []), ...importedItems];
+                  saveStoredData();
+                  closeModal();
+                  renderAll();
+                  showToast(`既存データに ${importedItems.length}件 を追加しました`, 'success');
+                });
+                document.getElementById('suspImportReplaceBtn').addEventListener('click', () => {
+                  state.data.suspensionDrugs = importedItems;
+                  saveStoredData();
+                  closeModal();
+                  renderAll();
+                  showToast(`簡易懸濁データを ${importedItems.length}件 に置き換えました`, 'success');
+                });
+              }
+            });
+          } catch (err) {
+            showToast('簡易懸濁CSVの読み込みに失敗しました', 'error');
+          }
+        }, () => showToast('簡易懸濁CSVの読み込みに失敗しました', 'error'));
       });
 
       // バックアップJSON復元
@@ -2298,6 +2954,7 @@
               notices: Array.isArray(parsed.data.notices) ? parsed.data.notices : [],
               compatDrugs: Array.isArray(parsed.data.compatDrugs) ? parsed.data.compatDrugs : def.compatDrugs,
               compatRules: Array.isArray(parsed.data.compatRules) ? parsed.data.compatRules : def.compatRules,
+              suspensionDrugs: Array.isArray(parsed.data.suspensionDrugs) ? parsed.data.suspensionDrugs : def.suspensionDrugs,
               manuals: Array.isArray(parsed.data.manuals) ? parsed.data.manuals : def.manuals
             };
             saveStoredData();
@@ -2312,6 +2969,10 @@
                 red: Math.max(0, parsed.alertDays.red)
               };
               saveAlertDays();
+            }
+            if (typeof parsed.staffGridCols === 'string' && VALID_STAFF_COLS.includes(parsed.staffGridCols)) {
+              state.staffGridCols = parsed.staffGridCols;
+              saveStaffGridCols();
             }
             state.selectedStaffId = null;
             state.selectedTaskId = null;
