@@ -1528,15 +1528,17 @@
         <div class="space-y-4">
           <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-1">
-          <!-- タブ切替バー（簡易懸濁を先に表示 / 配合変化チェック） -->
-          <div class="grid grid-cols-2 gap-2.5 bg-white p-1.5 rounded-2xl border-2 border-slate-300 shadow-xs">
-            <button type="button" data-med-tab="suspension" class="tap-target py-2.5 px-4 rounded-xl text-sm sm:text-base font-extrabold transition-colors flex items-center justify-center gap-2 ${!isCompat ? 'bg-emerald-700 text-white shadow-xs' : 'bg-transparent text-slate-700 hover:bg-slate-100'}">
-              <i data-lucide="droplets" class="w-5 h-5"></i>
-              <span>簡易懸濁</span>
-            </button>
-            <button type="button" data-med-tab="compat" class="tap-target py-2.5 px-4 rounded-xl text-sm sm:text-base font-extrabold transition-colors flex items-center justify-center gap-2 ${isCompat ? 'bg-emerald-700 text-white shadow-xs' : 'bg-transparent text-slate-700 hover:bg-slate-100'}">
-              <i data-lucide="flask-conical" class="w-5 h-5"></i>
-              <span>配合変化チェック</span>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-bold ${st.pillClass}">
+                  ${st.incompleteCount > 0 ? `未完了 ${st.incompleteCount}件` : '全課題完了'}
+                </span>
+                ${staff.team ? `<span class="px-2.5 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-xs sm:text-sm font-bold text-slate-700">${esc(staff.team)}</span>` : ''}
+                ${staff.note ? `<span class="text-xs sm:text-sm text-slate-600 font-medium">${esc(staff.note)}</span>` : ''}
+              </div>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">${esc(staff.name)}</h1>
+            </div>
+            <button type="button" id="backHomeFromStaffBtn" class="tap-target px-4 py-2.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-sm sm:text-base font-bold text-slate-700">
+              ホームへ戻る
             </button>
           </div>
           <div class="space-y-3">${taskCardsHtml}</div>
@@ -1811,20 +1813,18 @@
         <div class="space-y-4">
           <div class="bg-white rounded-2xl border-2 border-slate-300 p-4 sm:p-5 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div class="space-y-1">
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="px-2.5 py-0.5 rounded-full text-xs sm:text-sm font-bold ${st.pillClass}">
-                  ${st.incompleteCount > 0 ? `未完了 ${st.incompleteCount}件` : '全課題完了'}
-                </span>
-                ${staff.team ? `<span class="px-2.5 py-0.5 rounded-lg bg-slate-100 border border-slate-200 text-xs sm:text-sm font-bold text-slate-700">${esc(staff.team)}</span>` : ''}
-                ${staff.note ? `<span class="text-xs sm:text-sm text-slate-600 font-medium">${esc(staff.note)}</span>` : ''}
+              <div class="flex items-center gap-2 flex-wrap text-xs sm:text-sm font-bold text-slate-600">
+                <span>${esc(formatMediaLabel(task))}</span>
+                ${task.dueDate ? `<span>・期限：${esc(task.dueDate)}</span>` : ''}
+                <span class="px-2.5 py-0.5 rounded-full bg-blue-100 text-blue-800">完了 ${doneCount} / ${targetCount}名</span>
               </div>
-              <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">${esc(staff.name)}</h1>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">${esc(task.title)}</h1>
             </div>
-            <button type="button" id="backHomeFromStaffBtn" class="tap-target px-4 py-2.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-sm sm:text-base font-bold text-slate-700">
-              ホームへ戻る
+            <button type="button" id="backToTasksBtn" class="tap-target px-4 py-2.5 rounded-xl border-2 border-slate-300 bg-white hover:bg-slate-50 text-sm sm:text-base font-bold text-slate-700">
+              課題一覧へ戻る
             </button>
           </div>
-          <div class="space-y-3">${taskCardsHtml}</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">${staffRowsHtml}</div>
         </div>
       `;
 
@@ -1888,15 +1888,15 @@
           }).join('');
 
       container.innerHTML = `
-          <!-- タブ切替バー（簡易懸濁を先に表示 / 配合変化チェック） -->
-          <div class="grid grid-cols-2 gap-2.5 bg-white p-1.5 rounded-2xl border-2 border-slate-300 shadow-xs">
-            <button type="button" data-med-tab="suspension" class="tap-target py-2.5 px-4 rounded-xl text-sm sm:text-base font-extrabold transition-colors flex items-center justify-center gap-2 ${!isCompat ? 'bg-emerald-700 text-white shadow-xs' : 'bg-transparent text-slate-700 hover:bg-slate-100'}">
-              <i data-lucide="droplets" class="w-5 h-5"></i>
-              <span>簡易懸濁</span>
-            </button>
-            <button type="button" data-med-tab="compat" class="tap-target py-2.5 px-4 rounded-xl text-sm sm:text-base font-extrabold transition-colors flex items-center justify-center gap-2 ${isCompat ? 'bg-emerald-700 text-white shadow-xs' : 'bg-transparent text-slate-700 hover:bg-slate-100'}">
-              <i data-lucide="flask-conical" class="w-5 h-5"></i>
-              <span>配合変化チェック</span>
+        <div class="space-y-4">
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div>
+              <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">お知らせ登録</h1>
+              <p class="text-xs sm:text-sm text-slate-600">ホーム画面上部に表示される病棟からのお知らせを管理します（デフォルト期限：1週間）。</p>
+            </div>
+            <button type="button" id="addNoticeBtn" class="tap-target inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-blue-700 hover:bg-blue-800 text-white text-sm sm:text-base font-bold">
+              <i data-lucide="plus" class="w-5 h-5"></i>
+              <span>お知らせを追加</span>
             </button>
           </div>
           <div class="space-y-3">${rowsHtml}</div>
@@ -2256,15 +2256,15 @@
             </div>
           </div>
 
-          <!-- タブ切替バー（配合変化チェック / 簡易懸濁） -->
+          <!-- タブ切替バー（簡易懸濁を先に表示 / 配合変化チェック） -->
           <div class="grid grid-cols-2 gap-2.5 bg-white p-1.5 rounded-2xl border-2 border-slate-300 shadow-xs">
-            <button type="button" data-med-tab="compat" class="tap-target py-2.5 px-4 rounded-xl text-sm sm:text-base font-extrabold transition-colors flex items-center justify-center gap-2 ${isCompat ? 'bg-emerald-700 text-white shadow-xs' : 'bg-transparent text-slate-700 hover:bg-slate-100'}">
-              <i data-lucide="flask-conical" class="w-5 h-5"></i>
-              <span>配合変化チェック</span>
-            </button>
             <button type="button" data-med-tab="suspension" class="tap-target py-2.5 px-4 rounded-xl text-sm sm:text-base font-extrabold transition-colors flex items-center justify-center gap-2 ${!isCompat ? 'bg-emerald-700 text-white shadow-xs' : 'bg-transparent text-slate-700 hover:bg-slate-100'}">
               <i data-lucide="droplets" class="w-5 h-5"></i>
               <span>簡易懸濁</span>
+            </button>
+            <button type="button" data-med-tab="compat" class="tap-target py-2.5 px-4 rounded-xl text-sm sm:text-base font-extrabold transition-colors flex items-center justify-center gap-2 ${isCompat ? 'bg-emerald-700 text-white shadow-xs' : 'bg-transparent text-slate-700 hover:bg-slate-100'}">
+              <i data-lucide="flask-conical" class="w-5 h-5"></i>
+              <span>配合変化チェック</span>
             </button>
           </div>
 
