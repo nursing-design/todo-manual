@@ -105,6 +105,14 @@
     .animate-toast {
       animation: fadeSlideUp 0.22s ease-out forwards;
     }
+    /* 期限間近のスタッフ名点滅 */
+    @keyframes nameBlink {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.15; }
+    }
+    .staff-name-blink {
+      animation: nameBlink 1s ease-in-out infinite;
+    }
     /* スクロールバー控えめ */
     ::-webkit-scrollbar {
       width: 6px;
@@ -152,6 +160,10 @@
         <span class="inline-flex items-center gap-1.5">
           <span class="w-3.5 h-3.5 rounded-sm border-2 border-[#990000] bg-[#ff9999]"></span>
           <span id="legendRedLabel">期限5日前</span>
+        </span>
+        <span class="inline-flex items-center gap-1.5">
+          <span class="w-2.5 h-2.5 rounded-full bg-rose-600 staff-name-blink"></span>
+          <span id="legendBlinkLabel">点滅3日前</span>
         </span>
       </div>
     </div>
@@ -511,12 +523,14 @@
           const parsed = JSON.parse(raw);
           const yellow = Math.max(0, Number(parsed.yellow));
           const red = Math.max(0, Number(parsed.red));
+          const rawBlink = parsed.blink !== undefined ? Number(parsed.blink) : 3;
+          const blink = (!isNaN(rawBlink) && rawBlink >= 0) ? rawBlink : 3;
           if (!isNaN(yellow) && !isNaN(red)) {
-            return { yellow, red };
+            return { yellow, red, blink };
           }
         }
       } catch (e) {}
-      return { yellow: 10, red: 5 };
+      return { yellow: 10, red: 5, blink: 3 };
     }
 
     function saveAlertDays() {
@@ -666,6 +680,7 @@
         const days = calcDaysUntil(t.dueDate);
         if (days !== null && (minDays === null || days < minDays)) minDays = days;
       });
+      const isBlinking = minDays !== null && minDays <= state.alertDays.blink;
       if (minDays !== null && minDays <= state.alertDays.red) {
         return {
           level: 'red',
@@ -673,7 +688,8 @@
           pillClass: 'bg-rose-600 text-white',
           label: minDays < 0 ? `期限超過 (${Math.abs(minDays)}日)` : minDays === 0 ? '本日期限' : `あと${minDays}日`,
           incompleteCount: incomplete.length,
-          totalCount: eligibleTasks.length
+          totalCount: eligibleTasks.length,
+          isBlinking
         };
       }
       if (minDays !== null && minDays <= state.alertDays.yellow) {
@@ -683,7 +699,8 @@
           pillClass: 'bg-amber-600 text-white',
           label: `あと${minDays}日`,
           incompleteCount: incomplete.length,
-          totalCount: eligibleTasks.length
+          totalCount: eligibleTasks.length,
+          isBlinking
         };
       }
       return {
@@ -692,7 +709,8 @@
         pillClass: 'bg-blue-700 text-white',
         label: incomplete.length > 0 ? `未完了 ${incomplete.length}件` : '',
         incompleteCount: incomplete.length,
-        totalCount: eligibleTasks.length
+        totalCount: eligibleTasks.length,
+        isBlinking
       };
     }
 
@@ -1228,7 +1246,7 @@
             data-staff-card="${esc(s.id)}"
             class="home-staff-card tap-target w-full rounded-2xl border-[3px] ${st.cardClass} px-2 py-2.5 sm:py-3 shadow-xs transition-all flex flex-col items-center justify-center text-center min-h-[64px] sm:min-h-[72px]"
           >
-            <span class="text-xl sm:text-2xl landscape:text-xl font-extrabold leading-tight truncate max-w-full">${esc(s.name)}</span>
+            <span class="text-xl sm:text-2xl landscape:text-xl font-extrabold leading-tight truncate max-w-full ${st.isBlinking ? 'staff-name-blink' : ''}">${esc(s.name)}</span>
             ${st.label ? `<span class="text-xs sm:text-sm font-bold mt-0.5 opacity-90 truncate max-w-full">${esc(st.label)}</span>` : ''}
           </button>
         `;
@@ -2534,14 +2552,14 @@
             </div>
           </div>
 
-          <!-- 2. 課題期限の色分け日数設定 -->
+          <!-- 2. 課題期限の色分け・点滅日数設定 -->
           <div class="bg-white rounded-2xl border-2 border-amber-300 p-5 shadow-xs space-y-4">
             <div class="flex items-center gap-2 font-extrabold text-base text-slate-900">
               <i data-lucide="palette" class="w-5 h-5 text-amber-600"></i>
-              <span>課題期限の色分け日数設定</span>
+              <span>課題期限の色分け・点滅日数設定</span>
             </div>
-            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">未完了課題の期限までの残り日数に応じて、スタッフカードの色を黄色・赤色に切り替える基準日数を設定します。</p>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">未完了課題の期限までの残り日数に応じて、スタッフカードの色を黄色・赤色に切り替えたり、名前を点滅させたりする基準日数を設定します。</p>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div class="p-3.5 rounded-xl bg-amber-50 border-2 border-amber-300 space-y-1.5">
                 <label for="yellowDaysInput" class="block text-xs font-bold text-amber-900">黄色（注意）に切り替える残り日数</label>
                 <div class="flex items-center gap-2">
@@ -2554,6 +2572,13 @@
                 <div class="flex items-center gap-2">
                   <input id="redDaysInput" type="number" min="0" max="365" value="${esc(state.alertDays.red)}" class="w-24 px-3 py-2 rounded-xl border-2 border-rose-400 bg-white text-slate-900 text-base font-bold text-center" />
                   <span class="text-sm font-bold text-rose-900">日前以内</span>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-red-50 border-2 border-red-400 space-y-1.5">
+                <label for="blinkDaysInput" class="block text-xs font-bold text-red-900">名前を点滅させる残り日数</label>
+                <div class="flex items-center gap-2">
+                  <input id="blinkDaysInput" type="number" min="0" max="365" value="${esc(state.alertDays.blink)}" class="w-24 px-3 py-2 rounded-xl border-2 border-red-500 bg-white text-slate-900 text-base font-bold text-center" />
+                  <span class="text-sm font-bold text-red-900">日前以内</span>
                 </div>
               </div>
             </div>
@@ -2606,7 +2631,8 @@
       document.getElementById('saveAlertDaysBtn').addEventListener('click', () => {
         const yVal = Math.max(0, parseInt(document.getElementById('yellowDaysInput').value, 10));
         const rVal = Math.max(0, parseInt(document.getElementById('redDaysInput').value, 10));
-        if (isNaN(yVal) || isNaN(rVal)) {
+        const bVal = Math.max(0, parseInt(document.getElementById('blinkDaysInput').value, 10));
+        if (isNaN(yVal) || isNaN(rVal) || isNaN(bVal)) {
           showToast('有効な日数を入力してください', 'warning');
           return;
         }
@@ -2614,10 +2640,10 @@
           showToast('赤色の日数は黄色の日数以下に設定してください', 'warning');
           return;
         }
-        state.alertDays = { yellow: yVal, red: rVal };
+        state.alertDays = { yellow: yVal, red: rVal, blink: bVal };
         saveAlertDays();
         renderAll();
-        showToast(`色分け日数を更新しました（黄:${yVal}日前 / 赤:${rVal}日前）`, 'success');
+        showToast(`色分け・点滅日数を更新しました（黄:${yVal}日前 / 赤:${rVal}日前 / 点滅:${bVal}日前）`, 'success');
       });
       document.getElementById('manualBackupBtn').addEventListener('click', () => exportBackupJson(false));
       document.getElementById('restoreBackupBtn').addEventListener('click', () => document.getElementById('backupJsonInput').click());
@@ -2630,7 +2656,7 @@
       document.getElementById('resetSampleDataBtn').addEventListener('click', () => {
         openConfirmModal('データ初期化', '現在のデータをすべて初期サンプルに戻します。よろしいですか？', '初期化する', () => {
           state.data = createDefaultData();
-          state.alertDays = { yellow: 10, red: 5 };
+          state.alertDays = { yellow: 10, red: 5, blink: 3 };
           saveStoredData();
           saveAlertDays();
           state.view = 'home';
@@ -2964,9 +2990,11 @@
               resetInactivityTimer();
             }
             if (parsed.alertDays && typeof parsed.alertDays.yellow === 'number' && typeof parsed.alertDays.red === 'number') {
+              const rawBlink = typeof parsed.alertDays.blink === 'number' ? parsed.alertDays.blink : 3;
               state.alertDays = {
                 yellow: Math.max(0, parsed.alertDays.yellow),
-                red: Math.max(0, parsed.alertDays.red)
+                red: Math.max(0, parsed.alertDays.red),
+                blink: Math.max(0, rawBlink)
               };
               saveAlertDays();
             }
@@ -2994,8 +3022,10 @@
       // 凡例ラベル更新
       const ly = document.getElementById('legendYellowLabel');
       const lr = document.getElementById('legendRedLabel');
+      const lb = document.getElementById('legendBlinkLabel');
       if (ly) ly.textContent = `期限${state.alertDays.yellow}日前`;
       if (lr) lr.textContent = `期限${state.alertDays.red}日前`;
+      if (lb) lb.textContent = `点滅${state.alertDays.blink}日前`;
 
       // 上部ナビのハイライト更新（選択中にホバーしても文字が消えないよう hover:bg-blue-800 指定）
       const activeNav = state.view === 'task-detail' ? 'tasks' : state.view === 'staff-detail' ? 'home' : state.view;
